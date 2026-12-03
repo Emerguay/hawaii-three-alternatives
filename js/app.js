@@ -560,8 +560,38 @@ function montarPanelMovil() {
   cerrar.type = 'button';
   cerrar.className = 'panel-min';
   cerrar.setAttribute('aria-label', 'Hide the panel and show the whole map');
-  cerrar.innerHTML = '<span>Hide panel</span><i aria-hidden="true"></i>';
+  cerrar.innerHTML = '<span>Hide</span><i aria-hidden="true"></i>';
   panel.insertBefore(cerrar, panel.firstChild);
+
+  // La frase de presentacion: en telefono el CSS la corta a dos lineas; un
+  // toque (o Enter) la abre entera y otro la vuelve a cortar.
+  const que = panel.querySelector('.portada__que');
+  const telefono = window.matchMedia('(max-width: 760px)');
+  if (que) {
+    const ajustaQue = () => {
+      if (telefono.matches) {
+        que.setAttribute('role', 'button');
+        que.tabIndex = 0;
+        que.setAttribute('aria-expanded', String(que.classList.contains('portada__que--abierta')));
+      } else {
+        que.removeAttribute('role');
+        que.removeAttribute('tabindex');
+        que.removeAttribute('aria-expanded');
+        que.classList.remove('portada__que--abierta');
+      }
+    };
+    const alterna = () => {
+      if (!telefono.matches) return;
+      que.classList.toggle('portada__que--abierta');
+      ajustaQue();
+    };
+    que.addEventListener('click', alterna);
+    que.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { if (telefono.matches) { e.preventDefault(); alterna(); } }
+    });
+    if (telefono.addEventListener) telefono.addEventListener('change', ajustaQue);
+    ajustaQue();
+  }
 
   const abrir = document.createElement('button');
   abrir.type = 'button';

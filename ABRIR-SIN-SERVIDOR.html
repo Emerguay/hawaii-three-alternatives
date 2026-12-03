@@ -3742,6 +3742,19 @@ body[data-vista="alt"] .flecha { display: none; }
 
 .mapa--agarrado .mapa3d__lienzo { cursor: grabbing; }
 
+/* El dedo es del mapa en TODO el contenedor: si el gesto empieza sobre un
+   sol, su rotulo, un pin, una pila, el ave o un nombre de isla, el navegador
+   no se lo queda (antes mandaba pointercancel a los pocos px). Sin efecto
+   con raton. */
+#nube.mapa3d,
+#nube.mapa3d * { touch-action: none; }
+
+/* Telefono: al arrastrar, un pin (z-index de miles, en linea) podia quedar
+   encima de + / − / ⌂ y robarles el toque. Los mandos, siempre arriba. */
+@media (max-width: 760px) {
+  #nube.mapa3d .mapa-mandos { z-index: 5100; }
+}
+
 .mapa3d__capa {
   position: absolute;
   inset: 0;
@@ -4025,6 +4038,35 @@ body[data-vista="alt"] .flecha { display: none; }
   opacity: 1;
   text-shadow: 0 0 2px var(--espuma), 0 0 4px var(--espuma), 0 0 8px var(--espuma), 0 0 1px var(--espuma);
 }
+/* TELEFONO (mapa3d.js pone .mapa3d--estrecho): el rotulo de cada sol, algo
+   mas pequeno, y del lado que menos tapa islas y chinchetas (el JS elige:
+   bajo el disco por defecto, encima, a la izquierda o a la derecha) */
+.mapa3d--estrecho .sol3d__nombre { font-size: 18px; }
+.mapa3d--estrecho .sol3d__n { font-size: 8.5px; letter-spacing: .22em; }
+.mapa3d--estrecho .sol3d__n::before,
+.mapa3d--estrecho .sol3d__n::after { width: 11px; }
+.mapa3d--estrecho .sol3d__rotulo { translate: calc(-50% + var(--rx, 0px)) 0; }
+.mapa3d--estrecho .sol3d--r-arriba .sol3d__rotulo {
+  top: auto;
+  bottom: calc(var(--r) * 2.2 + 4px);
+}
+.mapa3d--estrecho .sol3d--r-izq .sol3d__rotulo,
+.mapa3d--estrecho .sol3d--r-der .sol3d__rotulo {
+  top: 0;
+  translate: 0 -50%;
+}
+.mapa3d--estrecho .sol3d--r-izq .sol3d__rotulo {
+  left: auto;
+  right: calc(var(--r) * 1.9 + 8px);
+  justify-items: end;
+  text-align: right;
+}
+.mapa3d--estrecho .sol3d--r-der .sol3d__rotulo {
+  left: calc(var(--r) * 1.9 + 8px);
+  justify-items: start;
+  text-align: left;
+}
+
 .rotulo3d--cumbre i {
   order: 2;
   width: 0;
@@ -12475,41 +12517,110 @@ body[data-vista="alt"] .flecha-sig { display: none; }
   /* El mapa vive entre la banda y el panel. */
   #portada ~ #nube, #nube, #nube.mapa3d { inset: 5.6rem 0 0 0; }
 
-  /* El panel de actos: abajo, a lo ancho, con altura acotada y su propio
-     desplazamiento; los dos botones quedan siempre a la vista. */
+  /* El panel de actos: abajo, a lo ancho y BAJITO, para que el mapa se vea
+     en mas de la mitad de la pantalla. Rejilla de dos columnas: arriba la
+     frase (dos lineas, se abre con un toque) y el boton de plegar a su lado;
+     debajo los actos I-III como tres fichas en fila, el IV con sus tres soles
+     en otra fila, y los dos botones lado a lado. */
   .portada__cabeza {
     top: auto;
     left: .6rem;
     right: .6rem;
-    bottom: .6rem;
+    bottom: calc(.6rem + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-width: none;
     transform: none;
-    max-height: 50vh;
-    max-height: 50dvh;
-    padding: .9rem .95rem 0;
-    gap: .4rem;
+    max-height: 46vh;
+    max-height: 46dvh;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    padding: .55rem .7rem 0;
+    gap: .4rem .5rem;
   }
-  .portada__que { max-width: none; font-size: 14px; line-height: 1.5; }
-  .portada__acto { padding: .4rem .55rem; gap: .5rem; }
+  .portada__cabeza > :not(.panel-min):not(.portada__que) { grid-column: 1 / -1; }
+
+  /* La frase: dos lineas y puntos suspensivos; un toque la abre entera. */
+  .portada__que {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    max-width: none;
+    font-size: 13.5px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .portada__que.portada__que--abierta { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+  .portada__como { display: none; }
+
+  /* Actos I-III: tres fichas en una fila (numeral romano + titulo). */
+  .portada__actos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .35rem;
+    margin: 0;
+  }
+  .portada__acto {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    padding: .25rem .45rem;
+  }
+  .portada__acto:hover, .portada__acto:focus-visible { transform: none; }
+  .portada__acto-n { font-size: 1.2rem; line-height: 1; }
+  .portada__acto-titulo { font-size: 14px; line-height: 1.15; }
+  .portada__acto-sub, .portada__acto-anios { display: none; }
+
+  /* Acto IV: cabecera de una linea y los tres soles como fichas en fila. */
+  .portada__acto--alt {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .3rem;
+    margin-top: 0;
+    padding: .3rem .4rem .4rem;
+  }
+  .portada__acto--alt .portada__alt-cab { grid-template-columns: auto 1fr; gap: .4rem; align-items: center; padding-left: .05rem; }
+  .portada__acto--alt .portada__acto-n { font-size: 1.05rem; }
+  .portada__acto--alt .portada__acto-titulo { font-size: 13.5px; }
+  .portada__alts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+  .portada__alt, .portada__alt--logo {
+    grid-template-columns: 1.15rem minmax(0, 1fr);
+    gap: .3rem;
+    min-height: 44px;
+    padding: .25rem .35rem .25rem .3rem;
+  }
+  .portada__alt:hover, .portada__alt:focus-visible { translate: none; }
+  .portada__alt-sol { width: 1.15rem; height: 1.15rem; }
+  .portada__alt-sol i { width: .68rem; height: .68rem; }
+  .portada__alt-n, .portada__alt-logo, .portada__alt-txt small { display: none; }
+  .portada__alt-txt b { font-size: 13px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: normal; }
+
+  /* Los dos botones, lado a lado, siempre a la vista al pie. */
   .portada__botones {
     position: sticky;
     bottom: 0;
     z-index: 2;
-    margin: 0 -.95rem;
-    padding: .6rem .95rem .8rem;
+    grid-template-columns: 1.3fr 1fr;
+    gap: .4rem;
+    margin: 0 -.7rem;
+    padding: .1rem .7rem .6rem;
     background: var(--espuma);
-    border-top: 1px solid var(--borde);
   }
   .portada__botones .portada__empezar {
     min-height: 44px;
-    padding: .55rem .8rem;
-    font-size: 13px;
-    letter-spacing: .08em;
+    padding: .4rem .55rem;
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: .05em;
+    text-align: center;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: .4rem;
+    gap: .3rem;
   }
 
   /* Ayuda y mandos del mapa: fuera del camino del panel. */
@@ -12738,19 +12849,20 @@ body[data-vista="alt"] .flecha-sig { display: none; }
 
 @media (max-width: 760px) {
 
-  /* El boton de plegar: una pastilla pegada arriba del panel, que se queda al
-     desplazar. Tenue, como el de Bibliography. */
+  /* El boton de plegar: una pastilla en la esquina de la cabecera, al lado
+     de la frase (no ocupa una fila propia). Tenue, como el de Bibliography. */
   .panel-min {
-    position: sticky;
-    top: -.9rem;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
     z-index: 4;
-    justify-self: center;
     display: inline-flex;
     align-items: center;
-    gap: .45rem;
-    height: 32px;
-    margin: -.35rem 0 .1rem;
-    padding: 0 .85rem;
+    gap: .4rem;
+    height: 40px;
+    margin: 0;
+    padding: 0 .75rem;
     border: 1px solid var(--borde);
     border-radius: 999px;
     background: color-mix(in srgb, var(--espuma) 92%, transparent);
@@ -16861,6 +16973,31 @@ function porMatriz(a, b) {   // a*b, column-major 4x4
   return r;
 }
 
+// inversa 4x4 por Gauss-Jordan; sirve igual en column-major (inv(At) = inv(A)t)
+function invierte(m) {
+  const a = Array.from(m), r = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  for (let c = 0; c < 4; c++) {
+    let piv = c;
+    for (let f = c + 1; f < 4; f++) if (Math.abs(a[f * 4 + c]) > Math.abs(a[piv * 4 + c])) piv = f;
+    if (Math.abs(a[piv * 4 + c]) < 1e-12) return null;
+    if (piv !== c) {
+      for (let k = 0; k < 4; k++) {
+        [a[c * 4 + k], a[piv * 4 + k]] = [a[piv * 4 + k], a[c * 4 + k]];
+        [r[c * 4 + k], r[piv * 4 + k]] = [r[piv * 4 + k], r[c * 4 + k]];
+      }
+    }
+    const d = a[c * 4 + c];
+    for (let k = 0; k < 4; k++) { a[c * 4 + k] /= d; r[c * 4 + k] /= d; }
+    for (let f = 0; f < 4; f++) {
+      if (f === c) continue;
+      const q = a[f * 4 + c];
+      if (!q) continue;
+      for (let k = 0; k < 4; k++) { a[f * 4 + k] -= q * a[c * 4 + k]; r[f * 4 + k] -= q * r[c * 4 + k]; }
+    }
+  }
+  return r;
+}
+
 function proyecta(m, p) {    // -> {x,y en ndc, w}
   const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
   return {
@@ -17111,6 +17248,20 @@ function montarMapa3D(el, nodos, op = {}) {
         Math.cos(a2) * R_MAR, 0, Math.sin(a2) * R_MAR);
     }
   }
+  const nMarDisco = vMar.length / 3;
+  // Telefono: un anillo exterior (mar hondo) para alejarse en vertical hasta
+  // ver todo el archipielago sin que asome el borde del disco. Va al final
+  // del buffer; el escritorio no lo dibuja.
+  const R_MAR_LEJOS = 110;
+  {
+    const SEG = 64;
+    for (let s = 0; s < SEG; s++) {
+      const a1 = (s / SEG) * Math.PI * 2, a2 = ((s + 1) / SEG) * Math.PI * 2;
+      const c1 = Math.cos(a1), s1 = Math.sin(a1), c2 = Math.cos(a2), s2 = Math.sin(a2);
+      vMar.push(c1 * R_MAR, 0, s1 * R_MAR, c1 * R_MAR_LEJOS, 0, s1 * R_MAR_LEJOS, c2 * R_MAR_LEJOS, 0, s2 * R_MAR_LEJOS,
+        c1 * R_MAR, 0, s1 * R_MAR, c2 * R_MAR_LEJOS, 0, s2 * R_MAR_LEJOS, c2 * R_MAR, 0, s2 * R_MAR);
+    }
+  }
 
   // LA RETICULA sobre el mar, en espuma tenue (cada grado = 1.453 unidades).
   {
@@ -17119,6 +17270,21 @@ function montarMapa3D(el, nodos, op = {}) {
       const d = g * paso;
       vLin.push(d, 0.004, -EXT, ...C.espuma, 0.16, d, 0.004, EXT, ...C.espuma, 0.16);
       vLin.push(-EXT, 0.004, d, ...C.espuma, 0.16, EXT, 0.004, d, ...C.espuma, 0.16);
+    }
+  }
+  const nLinCerca = vLin.length / 7;
+  // Telefono: la reticula sigue mas alla (solo se dibuja con el mapa estrecho)
+  {
+    const paso = 1.453, EXT = 9, LEJOS = 40, a = 0.16;
+    const seg = (x0, z0, x1, z1) => vLin.push(x0, 0.004, z0, ...C.espuma, a, x1, 0.004, z1, ...C.espuma, a);
+    for (let g = -27; g <= 27; g++) {
+      const d = g * paso;
+      if (Math.abs(g) <= 6) {
+        seg(d, -LEJOS, d, -EXT); seg(d, EXT, d, LEJOS);
+        seg(-LEJOS, d, -EXT, d); seg(EXT, d, LEJOS, d);
+      } else {
+        seg(d, -LEJOS, d, LEJOS); seg(-LEJOS, d, LEJOS, d);
+      }
     }
   }
 
@@ -17368,7 +17534,7 @@ function montarMapa3D(el, nodos, op = {}) {
     gl.bindBuffer(gl.ARRAY_BUFFER, bufMar);
     gl.enableVertexAttribArray(L.mar.pos); gl.vertexAttribPointer(L.mar.pos, 3, gl.FLOAT, false, 12, 0);
     gl.uniformMatrix4fv(L.mar.mvp, false, m);
-    gl.drawArrays(gl.TRIANGLES, 0, nMar);
+    gl.drawArrays(gl.TRIANGLES, 0, estrecho() ? nMar : nMarDisco);
     gl.disableVertexAttribArray(L.mar.pos);
 
     // 2 · la reticula (antes que las islas: la plataforma la vela encima)
@@ -17377,7 +17543,7 @@ function montarMapa3D(el, nodos, op = {}) {
     gl.enableVertexAttribArray(L.lin.pos); gl.vertexAttribPointer(L.lin.pos, 3, gl.FLOAT, false, 28, 0);
     gl.enableVertexAttribArray(L.lin.col); gl.vertexAttribPointer(L.lin.col, 4, gl.FLOAT, false, 28, 12);
     gl.uniformMatrix4fv(L.lin.mvp, false, m);
-    gl.drawArrays(gl.LINES, 0, nLin);
+    gl.drawArrays(gl.LINES, 0, estrecho() ? nLin : nLinCerca);
     gl.disableVertexAttribArray(L.lin.pos); gl.disableVertexAttribArray(L.lin.col);
 
     // 3 · las islas y su plataforma
@@ -17809,6 +17975,27 @@ function montarMapa3D(el, nodos, op = {}) {
 
       // los rayos: doce largos y cortos que giran lento, ocho finos al reves
       const rayos = (n, rot, largo, corto, ancho, alfa) => {
+        if (tactil) {
+          // tactil: los rayos largos en un trazado y los cortos en otro, cada
+          // grupo con UN degradado radial (el mismo perfil) en vez de uno por rayo
+          for (const par of [0, 1]) {
+            const Lb = (par ? corto : largo) * R;
+            const gr = h.createRadialGradient(x, y, 0, x, y, Lb);
+            gr.addColorStop(0, rgb(col, alfa)); gr.addColorStop(0.35, rgb(col, alfa * 0.55)); gr.addColorStop(1, rgb(col, 0));
+            h.fillStyle = gr;
+            h.beginPath();
+            for (let k = par; k < n; k += 2) {
+              const a0 = rot + (k / n) * Math.PI * 2;
+              const L = Lb * (1 + 0.06 * Math.sin(T * 2.1 + k + f));
+              h.moveTo(x + Math.cos(a0 - ancho) * R * 0.95, y + Math.sin(a0 - ancho) * R * 0.95);
+              h.lineTo(x + Math.cos(a0) * L, y + Math.sin(a0) * L);
+              h.lineTo(x + Math.cos(a0 + ancho) * R * 0.95, y + Math.sin(a0 + ancho) * R * 0.95);
+              h.closePath();
+            }
+            h.fill();
+          }
+          return;
+        }
         for (let k = 0; k < n; k++) {
           const a0 = rot + (k / n) * Math.PI * 2;
           const L = (k % 2 ? corto : largo) * R * (1 + 0.06 * Math.sin(T * 2.1 + k + f));
@@ -17827,7 +18014,22 @@ function montarMapa3D(el, nodos, op = {}) {
       rayos(8, -T * 0.07 + f * 2, 4.2 + 1.2 * s.foco, 3.4, 0.05, 0.42);
 
       // las particulas de luz
-      for (const p of s.parts) {
+      if (tactil) {
+        // tactil: color fijo y alfa global (sin construir un rgba por mota)
+        const cCol = s.css || (s.css = rgb(col, 1)), cBla = rgb(BLANCO, 1);
+        for (const p of s.parts) {
+          const vida = p.edad / p.vida;
+          const alfa = Math.sin(Math.min(1, vida) * Math.PI) * (p.chispa ? 1 : 0.75);
+          const px = x + Math.cos(p.ang) * p.rad * R;
+          const py = y + Math.sin(p.ang) * p.rad * R * 0.9 - p.edad * p.sube * R;
+          const tam = Math.max(1, p.tam * R);
+          h.globalAlpha = alfa * 0.45; h.fillStyle = cCol;
+          h.beginPath(); h.arc(px, py, tam * 2.4, 0, Math.PI * 2); h.fill();
+          h.globalAlpha = alfa; h.fillStyle = p.chispa ? cBla : cCol;
+          h.beginPath(); h.arc(px, py, tam, 0, Math.PI * 2); h.fill();
+        }
+        h.globalAlpha = 1;
+      } else for (const p of s.parts) {
         const vida = p.edad / p.vida;
         const alfa = Math.sin(Math.min(1, vida) * Math.PI) * (p.chispa ? 1 : 0.75);
         const px = x + Math.cos(p.ang) * p.rad * R;
@@ -17885,23 +18087,196 @@ function montarMapa3D(el, nodos, op = {}) {
     }
   }
 
+  // Escritura de estilo solo si cambia: en reposo la mayoria de pins y
+  // rotulos no se mueven, y reescribir transform/zIndex cada fotograma
+  // obliga al navegador a recalcular capas sin necesidad.
+  function pon(nodo, prop, v) {
+    const c = nodo.__estilo || (nodo.__estilo = {});
+    if (c[prop] === v) return;
+    c[prop] = v;
+    if (prop.startsWith('--')) nodo.style.setProperty(prop, v);
+    else nodo.style[prop] = v;
+  }
+
   // el rotulo/boton de cada sol, sobre su disco
   function colocaSoles(sitio) {
     for (const s of soles) {
       const p = sitio(s.w), q = sitio(s.tierra);
       if (!p || !q) {
-        s.pant = null; s.proy = null; s.b.style.display = 'none';
+        s.pant = null; s.proy = null; pon(s.b, 'display', 'none');
         if (s.pantalla) s.pantalla.classList.add('proy3d--fuera');
         continue;
       }
       const r = Math.max(9, Math.min(44, (SOL_RADIO * fy * alto * 0.5) / p.prof));
       s.pant = { x: p.x, y: p.y, r, gx: q.x, gy: q.y, prof: p.prof };
-      s.b.style.display = '';
-      s.b.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
-      s.b.style.setProperty('--r', (r * (1 + 0.28 * s.foco)).toFixed(1) + 'px');
-      s.b.style.zIndex = String(Math.round(4600 - p.prof * 10));
+      pon(s.b, 'display', '');
+      pon(s.b, 'transform', `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`);
+      pon(s.b, '--r', (r * (1 + 0.28 * s.foco)).toFixed(1) + 'px');
+      pon(s.b, 'zIndex', String(Math.round(4600 - p.prof * 10)));
+    }
+    if (estrecho()) ladosRotulo(sitio);
+    else if (ladosPuestos) {
+      ladosPuestos = false;
+      for (const s of soles) {
+        s.lado = 'abajo'; s.rect = null; s.b.classList.remove(...LADOS_CLASE);
+        s.b.style.removeProperty('--rx'); if (s.b.__estilo) delete s.b.__estilo['--rx'];
+      }
+      for (const g of pilas) {
+        if (!g.ladoOrig || g.lado === g.ladoOrig) continue;
+        g.lado = g.ladoOrig;
+        g.el.classList.toggle('pila3d--der', g.lado === 'der');
+        g.el.classList.toggle('pila3d--izq', g.lado === 'izq');
+      }
     }
     colocaPantallas(sitio);
+  }
+
+  /* TELEFONO: el rotulo de cada sol (ALTERNATIVE 0X + nombre) se pone bajo,
+     sobre, a la izquierda o a la derecha del disco, donde menos tape nombres
+     de isla, chinchetas y costa, y sin salirse del mar libre. Solo se
+     reconsidera con el dedo quieto, y solo cambia si mejora con claridad
+     (asi no salta durante un arrastre). El escritorio no lo usa. */
+  // arriba/abajo pueden ademas correrse un tercio de su ancho (< izquierda, > derecha)
+  const LADOS = ['abajo', 'arriba', 'izq', 'der', 'abajo<', 'abajo>', 'arriba<', 'arriba>'];
+  const LADOS_CLASE = ['sol3d--r-arriba', 'sol3d--r-izq', 'sol3d--r-der'];
+  const PREF_LADO = { abajo: 0, arriba: 0.6, izq: 1, der: 1, 'abajo<': 0.5, 'abajo>': 0.5, 'arriba<': 1.1, 'arriba>': 1.1 };
+  const corrimiento = (lado, w) => (lado.endsWith('<') ? -0.32 * w : lado.endsWith('>') ? 0.32 * w : 0);
+  let ladosPuestos = false, costaMuestra = null, ladoT = 0;
+  function rectLado(lado, x, y, r, w, h) {
+    x += corrimiento(lado, w);
+    lado = lado.replace(/[<>]/, '');
+    if (lado === 'abajo') { const y0 = y + r * 2.2 + 10; return { x0: x - w / 2, x1: x + w / 2, y0, y1: y0 + h }; }
+    if (lado === 'arriba') { const y1 = y - r * 2.2 - 4; return { x0: x - w / 2, x1: x + w / 2, y0: y1 - h, y1 }; }
+    if (lado === 'izq') { const x1 = x - r * 1.9 - 8; return { x0: x1 - w, x1, y0: y - h / 2, y1: y + h / 2 }; }
+    const x0 = x + r * 1.9 + 8;
+    return { x0, x1: x0 + w, y0: y - h / 2, y1: y + h / 2 };
+  }
+  function ladosRotulo(sitio) {
+    // medir el rotulo una vez (con la letra de telefono ya puesta)
+    for (const s of soles) {
+      if (!s.rw || s.rwClave !== ancho) {
+        const ro = s.b.querySelector('.sol3d__rotulo');
+        s.rw = (ro && ro.offsetWidth) || 150; s.rh = (ro && ro.offsetHeight) || 44;
+        s.rwClave = ancho;
+      }
+    }
+    const ahora = performance.now();
+    const libre = !punteros.size && !arrastro;
+    if (ladosPuestos && (!libre || ahora - ladoT < 180)) return;
+    ladoT = ahora;
+    // las pilas: sus rotulos van a un lado; si por ese lado se salen de la
+    // pantalla o caen bajo los mandos, pasan al otro (si alli caben mejor)
+    const mandos = el.querySelector('.mapa-mandos');
+    const cajaM = el.getBoundingClientRect();
+    const rM = mandos && mandos.offsetParent !== null ? mandos.getBoundingClientRect() : null;
+    for (const g of pilas) {
+      if (!g.ladoOrig) {
+        g.ladoOrig = g.el.classList.contains('pila3d--der') ? 'der' : 'izq';
+        g.lado = g.ladoOrig;
+      }
+      // el ancho EN PANTALLA (la pila se escala con la distancia)
+      g.rw = 0;
+      for (const r of g.el.querySelectorAll('.pin3d__rotulo')) g.rw = Math.max(g.rw, r.getBoundingClientRect().width);
+      g.rw = (g.rw || 110) + 12;
+      const q = sitio(g.w);
+      if (!q) continue;
+      const fuera = (lado) => {
+        const x0 = lado === 'der' ? q.x + 8 : q.x - 8 - g.rw, x1 = lado === 'der' ? q.x + 8 + g.rw : q.x - 8;
+        let f = Math.max(0, 4 - x0) + Math.max(0, x1 - (ancho - 4));
+        if (rM) {
+          const y0 = q.y - 110, y1 = q.y - 30;
+          const mx0 = rM.left - cajaM.left, my0 = rM.top - cajaM.top, my1 = rM.bottom - cajaM.top;
+          if (y1 > my0 && y0 < my1) f += Math.max(0, x1 - mx0);
+        }
+        return f;
+      };
+      const otro = g.lado === 'der' ? 'izq' : 'der';
+      let lado = g.lado;
+      if (fuera(g.lado) > 2 && fuera(otro) + 8 < fuera(g.lado)) lado = otro;
+      else if (g.lado !== g.ladoOrig && fuera(g.ladoOrig) <= 2) lado = g.ladoOrig;
+      if (lado !== g.lado) {
+        g.lado = lado;
+        g.el.classList.toggle('pila3d--der', lado === 'der');
+        g.el.classList.toggle('pila3d--izq', lado === 'izq');
+      }
+    }
+    // obstaculos en pantalla: [x, y, peso]
+    const obs = [];
+    for (const rt of rotulosIsla) {
+      if (rt.cumbre) continue;
+      const q = sitio(rt.w);
+      if (q) obs.push([q.x, q.y, 4], [q.x - 26, q.y, 2], [q.x + 26, q.y, 2]);
+    }
+    for (const p of pins.values()) {
+      if (p.pila) continue;
+      const q = sitio(p.w);
+      if (q) obs.push([q.x, q.y - 42, 4], [q.x, q.y + 8, 2], [q.x - 36, q.y + 8, 1.5], [q.x + 36, q.y + 8, 1.5]);
+    }
+    for (const g of pilas) {
+      const q = sitio(g.w);
+      if (!q) continue;
+      obs.push([q.x, q.y - 70, 4], [q.x, q.y - 40, 3]);
+      // la fila de rotulos, hacia su lado
+      const sg = g.lado === 'izq' ? -1 : 1;
+      for (let k = 20; k < (g.rw || 120); k += 24) obs.push([q.x + sg * k, q.y - 88, 2], [q.x + sg * k, q.y - 55, 2]);
+    }
+    if (!costaMuestra) {
+      costaMuestra = [];
+      for (const isla of ISLAS) {
+        const c = isla.costa || [];
+        for (let k = 0; k < c.length; k += 6) costaMuestra.push(aMundo(c[k][0], c[k][1]));
+      }
+    }
+    for (const [wx, wz] of costaMuestra) {
+      const q = sitio([wx, 0, wz]);
+      if (q) obs.push([q.x, q.y, 0.6]);
+    }
+    for (const s of soles) if (s.pant) obs.push([s.pant.x, s.pant.y, 6]);
+    const arriba = techoPx + 4, abajo = (bajoPx || alto) - 4;
+    // los botones sobre el mapa (zoom, casita, bibliografia) cuentan como ya puestos
+    const puestos = [];
+    const cajaMapa = el.getBoundingClientRect();
+    for (const b of document.querySelectorAll('.mapa-mandos, .biblio-boton')) {
+      const r = b.getBoundingClientRect();
+      if (r.width) puestos.push({ x0: r.left - cajaMapa.left - 8, x1: r.right - cajaMapa.left + 8, y0: r.top - cajaMapa.top - 6, y1: r.bottom - cajaMapa.top + 6 });
+    }
+    for (const s of soles) {
+      if (!s.pant) continue;
+      const { x, y } = s.pant, r = s.pant.r * (1 + 0.28 * s.foco);
+      const nota = (lado) => {
+        const R = rectLado(lado, x, y, r, s.rw, s.rh);
+        let n = PREF_LADO[lado];
+        for (const [ox, oy, pe] of obs) {
+          if (ox > R.x0 - 4 && ox < R.x1 + 4 && oy > R.y0 - 4 && oy < R.y1 + 4) n += pe;
+        }
+        n += (Math.max(0, 4 - R.x0) + Math.max(0, R.x1 - (ancho - 4)) +
+              Math.max(0, arriba - R.y0) + Math.max(0, R.y1 - abajo)) * 0.6;
+        for (const P of puestos) {
+          const ix = Math.min(R.x1, P.x1) - Math.max(R.x0, P.x0), iy = Math.min(R.y1, P.y1) - Math.max(R.y0, P.y0);
+          if (ix > 0 && iy > 0) n += (ix * iy) / 60;
+        }
+        return { n, R };
+      };
+      let mejor = null;
+      for (const lado of LADOS) {
+        const v = nota(lado);
+        if (!mejor || v.n < mejor.n) mejor = { lado, ...v };
+      }
+      if (ladosPuestos && s.lado && s.lado !== mejor.lado) {
+        const actual = nota(s.lado);
+        if (actual.n <= mejor.n + 1.5) mejor = { lado: s.lado, ...actual };
+      }
+      if (s.lado !== mejor.lado || !ladosPuestos) {
+        s.lado = mejor.lado;
+        s.b.classList.toggle('sol3d--r-arriba', s.lado.startsWith('arriba'));
+        s.b.classList.toggle('sol3d--r-izq', s.lado === 'izq');
+        s.b.classList.toggle('sol3d--r-der', s.lado === 'der');
+      }
+      pon(s.b, '--rx', corrimiento(s.lado, s.rw).toFixed(1) + 'px');
+      s.rect = mejor.R;
+      puestos.push(mejor.R);
+    }
+    ladosPuestos = true;
   }
 
   // La pantalla se ancla al sitio FIJO del sol (no a su orbita): queda quieta
@@ -17941,8 +18316,8 @@ function montarMapa3D(el, nodos, op = {}) {
       if (lo > hi) { pe.classList.add('proy3d--fuera'); s.proy = null; continue; }
       const cx = Math.max(lo, Math.min(hi, ancla.x + s.dx * rB));
       pe.classList.remove('proy3d--fuera');
-      pe.style.width = W.toFixed(1) + 'px';
-      pe.style.transform = `translate(${cx.toFixed(1)}px, ${fondo.toFixed(1)}px) translate(-50%, -100%)`;
+      pon(pe, 'width', W.toFixed(1) + 'px');
+      pon(pe, 'transform', `translate(${cx.toFixed(1)}px, ${fondo.toFixed(1)}px) translate(-50%, -100%)`);
       s.proy = { cx, fondo, W };
     }
   }
@@ -17977,9 +18352,22 @@ function montarMapa3D(el, nodos, op = {}) {
   // encuadre inicial: los tres soles a la vista, Kauaʻi libre del panel de actos
   const BASE = { yaw: -0.38, pitch: 0.63, dist: 9.3, tx: -1.0, tz: 0.45 };
   const DIST0 = BASE.dist;                 // encuadrar() puede alejar BASE.dist en pantallas pequenas
+  // Telefono en vertical: la cadena (de Niʻihau a Hawaiʻi) se gira en diagonal
+  // y se mira algo mas desde arriba, para que llene la pantalla alta en vez
+  // de quedar como una franja fina. El escritorio conserva BASE_ESCRITORIO.
+  const BASE_ESCRITORIO = { yaw: BASE.yaw, pitch: BASE.pitch, tx: BASE.tx, tz: BASE.tz };
+  const BASE_MOVIL = { yaw: 0.5, pitch: 1.02, tx: 0.85, tz: 0.3 };
+  // giros que prueba el encuadre de telefono (BASE_MOVIL.yaw es el preferido)
+  const GIROS_MOVIL = [0.35, 0.5, 0.65, 0.8, 0.95, 1.1, 1.25, 1.4];
   let yaw = BASE.yaw, pitch = BASE.pitch, dist = BASE.dist;
   let tx = BASE.tx, tz = BASE.tz;          // el punto del mundo que se mira
   let ancho = 1, alto = 1, mvp = null;
+  // mapa estrecho (telefono): se puede alejar mas, con mar y reticula largos
+  const estrecho = () => ancho < 760;
+  // el usuario ya movio la camara: los re-encuadres de telefono no la pisan
+  let tocada = false;
+  let distMaxMovil = 18;
+  const distMax = () => (estrecho() ? Math.max(18, distMaxMovil) : 18);
 
   // la camara sola (sin GL ni DOM): fija mvp para el tamano ancho x alto y
   // devuelve el ojo. El desplazamiento de lente (lenteX, lenteY, en NDC)
@@ -17991,7 +18379,8 @@ function montarMapa3D(el, nodos, op = {}) {
       tz + Math.cos(yaw) * Math.cos(pitch) * dist
     ];
     const vista = mirarA(ojo, [tx, 0, tz]);
-    const proy = perspectiva(0.62, ancho / alto, 0.1, 80);
+    const proy = estrecho() ? perspectiva(0.62, ancho / alto, 0.25, 320)
+      : perspectiva(0.62, ancho / alto, 0.1, 80);
     mvp = porMatriz(proy, vista);
     if (lenteX || lenteY) {
       for (let c = 0; c < 4; c++) {
@@ -18000,6 +18389,27 @@ function montarMapa3D(el, nodos, op = {}) {
       }
     }
     return ojo;
+  }
+
+  // El punto del plano del mar (y = 0) bajo un pixel del mapa, con la camara
+  // de ahora (mvp, lente incluida). null si el rayo no llega al mar.
+  function sueloBajo(px, py) {
+    if (!mvp) return null;
+    const inv = invierte(mvp);
+    if (!inv) return null;
+    const nx = (px / ancho) * 2 - 1, ny = 1 - (py / alto) * 2;
+    const desp = (z) => {
+      const v = [0, 0, 0, 0];
+      for (let r = 0; r < 4; r++) v[r] = inv[r] * nx + inv[4 + r] * ny + inv[8 + r] * z + inv[12 + r];
+      return [v[0] / v[3], v[1] / v[3], v[2] / v[3]];
+    };
+    const a = desp(-1), b = desp(1);
+    if (!(a[1] > b[1])) return null;                 // el rayo no baja
+    const t = a[1] / (a[1] - b[1]);
+    if (!(t >= 0)) return null;
+    const x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t;
+    if (Math.hypot(x - tx, z - tz) > dist * 6) return null;   // casi en el horizonte
+    return [x, z];
   }
 
   // Pantalla tactil (telefono, tableta): menos pixeles y menos fotogramas en
@@ -18011,11 +18421,15 @@ function montarMapa3D(el, nodos, op = {}) {
     const dpr = Math.min(window.devicePixelRatio || 1, tactil ? 1.25 : 2);
     const cw = el.clientWidth, ch = el.clientHeight;
     if (!cw || !ch) return;
-    if (lienzo.width !== cw * dpr || lienzo.height !== ch * dpr) {
-      lienzo.width = cw * dpr; lienzo.height = ch * dpr;
+    // en pixeles enteros: con dpr 1.25 (390 x 1.25 = 487.5) la comparacion
+    // fallaba SIEMPRE y el lienzo GL se reasignaba en cada fotograma
+    const bw = Math.round(cw * dpr), bh = Math.round(ch * dpr);
+    if (lienzo.width !== bw || lienzo.height !== bh) {
+      lienzo.width = bw; lienzo.height = bh;
       lienzo.style.width = cw + 'px'; lienzo.style.height = ch + 'px';
     }
     ancho = cw; alto = ch;
+    avanzaViaje(dt);
     gl.viewport(0, 0, lienzo.width, lienzo.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -18025,7 +18439,6 @@ function montarMapa3D(el, nodos, op = {}) {
     mueveSoles(dt);    // posiciones, foco y particulas de este frame
     luzOjo = ojo; luzT = T;
     dibujaEscena(m);   // mar, reticula, relieve (todo en buffers ya subidos)
-
     colocar();
     dibujaSoles();
   }
@@ -18039,7 +18452,7 @@ function montarMapa3D(el, nodos, op = {}) {
   function bucle(ms) {
     raf = 0;
     if (!activo()) return;
-    if (tactil && panId === null && ms - tUltimo < 33) { raf = requestAnimationFrame(bucle); return; }
+    if (tactil && panId === null && !viaje && !inercia && ms - tUltimo < 33) { raf = requestAnimationFrame(bucle); return; }
     tUltimo = ms;
     const t = ms / 1000;
     const dt = tPrev ? Math.min(0.05, Math.max(0, t - tPrev)) : 0;
@@ -18048,7 +18461,36 @@ function montarMapa3D(el, nodos, op = {}) {
     render(dt);
     raf = requestAnimationFrame(bucle);
   }
+  // VIAJE: la camara de telefono se desliza a su nuevo encuadre (al plegar o
+  // abrir el panel) en vez de saltar. INERCIA: tras soltar un arrastre con
+  // el dedo, el mapa sigue un poco y frena.
+  let viaje = null, inercia = null;
+  const suave = (u) => 1 - Math.pow(1 - u, 3);
+  function avanzaViaje(dt) {
+    if (viaje) {
+      const u = Math.min(1, (performance.now() - viaje.t0) / viaje.dur);
+      const k = suave(u);
+      dist = viaje.d0 + (viaje.d1 - viaje.d0) * k;
+      if (viaje.w0 != null) yaw = viaje.w0 + (viaje.w1 - viaje.w0) * k;
+      lenteX = viaje.x0 + (viaje.x1 - viaje.x0) * k;
+      lenteY = viaje.y0 + (viaje.y1 - viaje.y0) * k;
+      if (u >= 1) viaje = null;
+    }
+    if (inercia && dt > 0) {
+      tx += inercia.vx * dt; tz += inercia.vz * dt; acota();
+      const fr = Math.exp(-dt * 4.2);
+      inercia.vx *= fr; inercia.vz *= fr;
+      if (Math.hypot(inercia.vx, inercia.vz) < dist * 0.004) inercia = null;
+    }
+  }
+
+  let panelAntes = document.body.dataset.panel || '';
   function vigilar() {
+    const panelAhora = document.body.dataset.panel || '';
+    if (panelAhora !== panelAntes) {
+      panelAntes = panelAhora;
+      if (estrecho()) encuadrar(true);
+    }
     if (document.body.dataset.estado !== 'nube' && typeof callar === 'function') callar();
     if (activo()) {
       if (!raf) { tPrev = 0; raf = requestAnimationFrame(bucle); }
@@ -18060,7 +18502,7 @@ function montarMapa3D(el, nodos, op = {}) {
   // con el bucle en marcha no hace falta pintar a mano
   function pedir() { if (!raf) render(0); }
   const vigia = new MutationObserver(vigilar);
-  vigia.observe(document.body, { attributes: true, attributeFilter: ['data-estado'] });
+  vigia.observe(document.body, { attributes: true, attributeFilter: ['data-estado', 'data-panel'] });
   document.addEventListener('visibilitychange', vigilar);
 
   const guiasPant = [];        // lineas guia de este frame (pantalla)
@@ -18075,9 +18517,9 @@ function montarMapa3D(el, nodos, op = {}) {
     };
     const escalaDe = (s) => Math.max(0.62, Math.min(1.15, 9.5 / s.prof));
     const planta = (nodo, s) => {
-      nodo.style.display = '';
-      nodo.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -100%) scale(${escalaDe(s).toFixed(3)})`;
-      nodo.style.zIndex = String(Math.round(4000 - s.prof * 100));
+      pon(nodo, 'display', '');
+      pon(nodo, 'transform', `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -100%) scale(${escalaDe(s).toFixed(3)})`);
+      pon(nodo, 'zIndex', String(Math.round(4000 - s.prof * 100)));
     };
     guiasPant.length = 0;
     const guia = (s, ancla, ids, off = 0) => {
@@ -18098,20 +18540,20 @@ function montarMapa3D(el, nodos, op = {}) {
         const a0 = sitio(elipse(p.orbita, angAve, 0.3));
         const a1 = sitio(elipse(p.orbita, angAve + 0.04, 0.3));
         const g0 = sitio(elipse(p.orbita, angAve, 0));
-        if (!a0 || !a1) { ave.style.display = 'none'; continue; }
-        ave.style.display = '';
+        if (!a0 || !a1) { pon(ave, 'display', 'none'); continue; }
+        pon(ave, 'display', '');
         // vista cenital: la silueta es simetrica, basta girarla hacia su rumbo
         const rumbo = Math.atan2(a1.y - a0.y, a1.x - a0.x);
-        ave.style.transform = `translate(${a0.x.toFixed(1)}px, ${a0.y.toFixed(1)}px) translate(-50%, -50%) ` +
-          `rotate(${(rumbo * 180 / Math.PI).toFixed(1)}deg) scale(${(escalaDe(a0) * 1.35).toFixed(3)})`;
-        ave.style.zIndex = String(Math.round(4000 - a0.prof * 100) - 1);
+        pon(ave, 'transform', `translate(${a0.x.toFixed(1)}px, ${a0.y.toFixed(1)}px) translate(-50%, -50%) ` +
+          `rotate(${(rumbo * 180 / Math.PI).toFixed(1)}deg) scale(${(escalaDe(a0) * 1.35).toFixed(3)})`);
+        pon(ave, 'zIndex', String(Math.round(4000 - a0.prof * 100) - 1));
         if (g0) sombraAve = { x: g0.x, y: g0.y, e: escalaDe(g0) };
       }
     }
     for (const p of pins.values()) {
       if (p.pila) continue;
       const s = sitio(p.w);
-      if (!s) { p.el.style.display = 'none'; continue; }
+      if (!s) { pon(p.el, 'display', 'none'); continue; }
       planta(p.el, s);
       if (p.ancla) {
         // del borde inferior del boton (bajo el rotulo) al centro de la sombra
@@ -18124,16 +18566,16 @@ function montarMapa3D(el, nodos, op = {}) {
     }
     for (const g of pilas) {
       const s = sitio(g.w);
-      if (!s) { g.el.style.display = 'none'; continue; }
+      if (!s) { pon(g.el, 'display', 'none'); continue; }
       planta(g.el, s);
       guia(s, g.ancla, g.ids, 6);
     }
     for (const { el: r, w, cumbre } of rotulosIsla) {
       const s = sitio(w);
-      if (!s) { r.style.display = 'none'; continue; }
-      r.style.display = '';
+      if (!s) { pon(r, 'display', 'none'); continue; }
+      pon(r, 'display', '');
       // la cumbre se apoya con su triangulo en el punto; la isla se centra
-      r.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, ${cumbre ? '-100%' : '-50%'})`;
+      pon(r, 'transform', `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, ${cumbre ? '-100%' : '-50%'})`);
     }
     colocaSoles(sitio);
     // un nombre de isla o de cumbre que cae bajo el rotulo de un sol se retira
@@ -18144,6 +18586,12 @@ function montarMapa3D(el, nodos, op = {}) {
         const yR = s.y - (rt.cumbre ? 14 : 0);
         for (const so of soles) {
           if (!so.pant) continue;
+          if (ladosPuestos && so.rect) {
+            // telefono: el rectangulo real del rotulo, donde quiera que este
+            const R = so.rect;
+            if (s.x > R.x0 - 8 && s.x < R.x1 + 8 && yR > R.y0 - 8 && yR < R.y1 + 8) { tapado = true; break; }
+            continue;
+          }
           const { x, y, r } = so.pant;
           const arriba = y - r * 2.2, abajo = y + r * 2.2 + 72 + 44 * so.foco;
           if (Math.abs(s.x - x) < 120 && yR > arriba && yR < abajo) { tapado = true; break; }
@@ -18155,9 +18603,9 @@ function montarMapa3D(el, nodos, op = {}) {
     // la ventana flotante, anclada a su chincheta
     if (fichaW && !ficha.hidden) {
       const s = sitio(fichaW);
-      if (!s) { ficha.style.display = 'none'; }
+      if (!s) { pon(ficha, 'display', 'none'); }
       else {
-        ficha.style.display = '';
+        pon(ficha, 'display', '');
         const e2 = Math.max(0.6, Math.min(1.15, 9.5 / s.prof));
         const altoPin = ((pins.get(fichaId) || {}).alto || 84) * Math.max(0.62, Math.min(1.15, 9.5 / s.prof));
         let px = s.x + 14, py = s.y - altoPin;
@@ -18179,23 +18627,114 @@ function montarMapa3D(el, nodos, op = {}) {
      captura DIFERIDA: asi deslizar funciona aunque el dedo caiga sobre una
      chincheta, y el clic de la chincheta sigue vivo si no hubo arrastre. --- */
   let panId = null, px0 = 0, py0 = 0, movido = 0, arrastro = false, giro = false;
+  /* Tactil (dedo o lapiz): cada puntero en 'punteros' (coordenadas del mapa).
+     Un dedo DESLIZA 1:1 sobre el plano del mar: el punto que estaba bajo el
+     dedo sigue bajo el dedo. Dos dedos: PELLIZCO (zoom anclado al punto medio)
+     y deslizar con el punto medio. Al soltar, un poco de inercia. El raton
+     sigue exactamente como antes. */
+  const punteros = new Map();
+  let caja = null, muestras = [], tMovPrev = 0;
+
+  // los limites del punto mirado; en el telefono, con la camara mas lejos y
+  // girada, el archipielago necesita mas margen (si no, el dedo choca)
+  function acota() {
+    const m = estrecho() ? 3 : 0;
+    tx = Math.max(-4.5 - m, Math.min(5.5 + m, tx));
+    tz = Math.max(-3.5 - m, Math.min(4.2 + m, tz));
+  }
+  // corre la camara para que el suelo que estaba en (xa, ya) quede en (xb, yb)
+  function arrastraSuelo(xa, ya, xb, yb) {
+    camara();
+    const g0 = sueloBajo(xa, ya), g1 = sueloBajo(xb, yb);
+    let dX, dZ;
+    if (g0 && g1) { dX = g0[0] - g1[0]; dZ = g0[1] - g1[1]; }
+    else {
+      // cerca del horizonte: la escala del punto mirado
+      const k = dist / (fy * (alto || 600) * 0.5);
+      const dx = xb - xa, dy = yb - ya;
+      const rX = Math.cos(yaw), rZ = -Math.sin(yaw), fX = -Math.sin(yaw), fZ = -Math.cos(yaw);
+      dX = -(dx * rX - dy * fX) * k; dZ = -(dx * rZ - dy * fZ) * k;
+    }
+    const x0 = tx, z0 = tz;
+    tx += dX; tz += dZ; acota();
+    camara();
+    return [tx - x0, tz - z0];
+  }
+  function quieto() { viaje = null; inercia = null; tocada = true; }
 
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 
   el.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.mapa-mandos')) return;        // los botones, en paz
+    if (e.pointerType !== 'mouse') {
+      caja = el.getBoundingClientRect();
+      const q = { x: e.clientX - caja.left, y: e.clientY - caja.top };
+      inercia = null; viaje = null;
+      punteros.set(e.pointerId, q);
+      muestras = []; tMovPrev = 0;
+      if (punteros.size === 1) {
+        panId = e.pointerId; movido = 0; giro = false;
+        px0 = q.x; py0 = q.y;
+      } else {
+        // segundo dedo: empieza el pellizco (ya no es un toque)
+        arrastro = true; tocada = true;
+        el.classList.add('mapa--agarrado');
+        for (const id of punteros.keys()) { try { el.setPointerCapture(id); } catch {} }
+      }
+      return;
+    }
     panId = e.pointerId; movido = 0;
     giro = e.button === 2 || e.ctrlKey;                  // derecho u Ctrl: orbita
     px0 = e.clientX; py0 = e.clientY;
   });
   el.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') {
+      if (!punteros.has(e.pointerId) || !caja) return;
+      const q = { x: e.clientX - caja.left, y: e.clientY - caja.top };
+      if (punteros.size >= 2) {
+        const [ia, ib] = [...punteros.keys()];
+        const oa = punteros.get(ia), ob = punteros.get(ib);
+        punteros.set(e.pointerId, q);
+        const na = punteros.get(ia), nb = punteros.get(ib);
+        const d0 = Math.hypot(oa.x - ob.x, oa.y - ob.y), d1 = Math.hypot(na.x - nb.x, na.y - nb.y);
+        const m0x = (oa.x + ob.x) / 2, m0y = (oa.y + ob.y) / 2;
+        const m1x = (na.x + nb.x) / 2, m1y = (na.y + nb.y) / 2;
+        camara();
+        const G = sueloBajo(m0x, m0y);
+        if (d0 > 8 && d1 > 8) dist = Math.max(4.2, Math.min(distMax(), dist * d0 / d1));
+        camara();
+        const P = sueloBajo(m1x, m1y);
+        if (G && P) { tx += G[0] - P[0]; tz += G[1] - P[1]; acota(); }
+        muestras = []; tMovPrev = 0;
+        pedir();
+        return;
+      }
+      if (e.pointerId !== panId) return;
+      punteros.set(e.pointerId, q);
+      movido += Math.abs(q.x - px0) + Math.abs(q.y - py0);
+      if (movido <= 3 && !arrastro) return;              // aun puede ser un toque
+      if (!arrastro) { try { el.setPointerCapture(e.pointerId); } catch {} }
+      arrastro = true; tocada = true;
+      el.classList.add('mapa--agarrado');
+      const [mx, mz] = arrastraSuelo(px0, py0, q.x, q.y);
+      px0 = q.x; py0 = q.y;
+      // la hora del EVENTO (cuando se movio el dedo), no la del manejador: con
+      // la CPU lenta el manejador llega tarde y la inercia se perdia
+      const ahora = e.timeStamp || performance.now();
+      const ant = muestras.length ? muestras[muestras.length - 1].t : (tMovPrev || ahora - 16);
+      tMovPrev = ahora;
+      muestras.push({ t: ahora, x: mx, z: mz, dt: Math.max(1, ahora - ant) });
+      while (muestras.length > 1 && ahora - muestras[0].t > 150) muestras.shift();
+      pedir();
+      return;
+    }
     if (e.pointerId !== panId) return;
     const dx = e.clientX - px0, dy = e.clientY - py0;
     px0 = e.clientX; py0 = e.clientY;
     movido += Math.abs(dx) + Math.abs(dy);
     if (movido > 3) {
       if (!arrastro) { try { el.setPointerCapture(e.pointerId); } catch {} }
-      arrastro = true;
+      arrastro = true; tocada = true;
       el.classList.add('mapa--agarrado');
       if (giro) {
         yaw -= dx * 0.0052;
@@ -18213,7 +18752,31 @@ function montarMapa3D(el, nodos, op = {}) {
       pedir();
     }
   });
-  const soltar = () => {
+  const soltar = (e) => {
+    if (e.pointerType !== 'mouse') {
+      if (!punteros.has(e.pointerId)) return;
+      punteros.delete(e.pointerId);
+      if (punteros.size) {
+        // queda un dedo: sigue deslizando desde donde esta, sin salto
+        const [id, q] = [...punteros.entries()][0];
+        panId = id; px0 = q.x; py0 = q.y; muestras = []; tMovPrev = 0;
+        return;
+      }
+      // inercia: la velocidad de los ultimos ~110 ms, si el dedo no se paro
+      const ahora = e.timeStamp || performance.now();
+      if (e.type === 'pointerup' && arrastro && !reducido && muestras.length > 0 &&
+          ahora - muestras[muestras.length - 1].t < 90) {
+        const dt = Math.max(16, muestras.reduce((a, m) => a + m.dt, 0)) / 1000;
+        const vx = muestras.reduce((a, m) => a + m.x, 0) / dt;
+        const vz = muestras.reduce((a, m) => a + m.z, 0) / dt;
+        const v = Math.hypot(vx, vz);
+        if (v > dist * 0.12) {
+          const k = Math.min(1, (dist * 3) / v);           // sin latigazos
+          inercia = { vx: vx * k, vz: vz * k };
+        }
+      }
+      muestras = []; tMovPrev = 0;
+    }
     panId = null;
     el.classList.remove('mapa--agarrado');
     setTimeout(() => { arrastro = false; }, 0);
@@ -18223,16 +18786,23 @@ function montarMapa3D(el, nodos, op = {}) {
 
   el.addEventListener('wheel', (e) => {
     e.preventDefault();
-    dist = Math.max(4.2, Math.min(18, dist * (e.deltaY > 0 ? 1.11 : 1 / 1.11)));
+    quieto();
+    dist = Math.max(4.2, Math.min(distMax(), dist * (e.deltaY > 0 ? 1.11 : 1 / 1.11)));
     pedir();
   }, { passive: false });
 
   for (const boton of el.querySelectorAll('.mapa-mandos button')) {
     boton.addEventListener('click', () => {
       const acc = boton.dataset.acc;
-      if (acc === 'mas') dist = Math.max(4.2, dist / 1.25);
-      else if (acc === 'menos') dist = Math.min(18, dist * 1.25);
-      else { yaw = BASE.yaw; pitch = BASE.pitch; dist = BASE.dist; tx = BASE.tx; tz = BASE.tz; }
+      if (acc === 'mas') { quieto(); dist = Math.max(4.2, dist / 1.25); }
+      else if (acc === 'menos') { quieto(); dist = Math.min(distMax(), dist * 1.25); }
+      else {
+        viaje = null; inercia = null; tocada = false;
+        yaw = BASE.yaw; pitch = BASE.pitch; dist = BASE.dist; tx = BASE.tx; tz = BASE.tz;
+        // en el telefono la casita vuelve al encuadre de TODO el archipielago,
+        // con el panel como este ahora
+        if (estrecho()) { encuadrar(false); return; }
+      }
       pedir();
     });
   }
@@ -18368,6 +18938,115 @@ function montarMapa3D(el, nodos, op = {}) {
     if (columna && columna.offsetParent !== null) {
       izqPx = Math.max(0, columna.getBoundingClientRect().right - caja.left);
     }
+    // telefono: el borde inferior del mar libre. Con el panel abierto, su
+    // borde de arriba (sin el translate de la animacion de plegado, que puede
+    // estar a medias); plegado, casi todo el alto (deja el boton Open panel).
+    bajoPx = caja.height || alto;
+    if (columna && document.body.dataset.panel !== 'cerrado' && columna.offsetParent !== null) {
+      let m42 = 0;
+      try { m42 = new DOMMatrix(getComputedStyle(columna).transform).m42 || 0; } catch { /* sin DOMMatrix */ }
+      const arriba = columna.getBoundingClientRect().top - m42 - caja.top;
+      if (arriba > 40 && arriba < bajoPx) bajoPx = arriba;
+    } else bajoPx -= 64;
+  }
+
+  /* ENCUADRE DE TELEFONO: el archipielago ENTERO (de Niʻihau a Hawaiʻi, con
+     soles y chinchetas) dentro del mar libre: bajo la banda y, con el panel
+     abierto, por encima del panel. Se busca la distancia (unas pocas
+     iteraciones, la perspectiva casi escala con 1/dist) y luego la lente lo
+     centra. El tope de alejamiento sale de aqui: siempre se puede volver a
+     verlo todo. Solo mueve la camara si el usuario no la ha tocado. */
+  let bajoPx = 0, puntosEncaje = null;
+  function encuadreMovil(animar) {
+    if (!puntosEncaje) {
+      puntosEncaje = [];
+      for (const isla of ISLAS) {
+        const c = isla.costa || [];
+        for (let k = 0; k < c.length; k += 4) {
+          const [wx, wz] = aMundo(c[k][0], c[k][1]);
+          puntosEncaje.push({ w: [wx, 0, wz], arriba: 6, lado: 0 });
+        }
+      }
+      for (const r of rotulosIsla) if (!r.cumbre) puntosEncaje.push({ w: r.w, arriba: 10, lado: 34 });
+      // los soles: sitio arriba y abajo para su rotulo (el encuadre de telefono
+      // va justo de ancho, asi que el alto extra sale gratis); de lado, el
+      // rotulo se coloca donde quepa (ladosRotulo)
+      for (const s of soles) puntosEncaje.push({ w: anclaDe(s), arriba: 112, abajo: 70, lado: 26 });
+      // las chinchetas, con una parte del ancho de su rotulo (con todo, los
+      // rotulos fijos en pixeles comerian el mapa; las pilas cambian de lado)
+      const anchoDe = (nodo) => {
+        let m = 0;
+        for (const r of nodo.querySelectorAll('.pin3d__rotulo')) m = Math.max(m, r.offsetWidth || 0);
+        return m;
+      };
+      for (const p of pins.values()) {
+        if (p.pila || p.orbita) continue;
+        puntosEncaje.push({ w: p.w, arriba: 58, lado: Math.max(14, anchoDe(p.el) * 0.25) });
+      }
+      for (const g of pilas) puntosEncaje.push({ w: g.w, arriba: 92, lado: 14 });
+    }
+    const guarda = { yaw, pitch, dist, tx, tz, lenteX, lenteY };
+    yaw = BASE.yaw; pitch = BASE.pitch; tx = BASE.tx; tz = BASE.tz;
+    lenteX = 0; lenteY = 0;
+    const arriba = techoPx + 10, abajo = bajoPx - 10;
+    const W = ancho - 24, H = Math.max(80, abajo - arriba);
+    const marco = () => {
+      camara();
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const q of puntosEncaje) {
+        const p = proyecta(mvp, q.w);
+        if (p.w <= 0) continue;
+        const x = (p.x * 0.5 + 0.5) * ancho, y = (-p.y * 0.5 + 0.5) * alto;
+        x0 = Math.min(x0, x - (q.izq ?? q.lado)); x1 = Math.max(x1, x + (q.der ?? q.lado));
+        y0 = Math.min(y0, y - q.arriba); y1 = Math.max(y1, y + (q.abajo || 0));
+      }
+      return { x0, x1, y0, y1 };
+    };
+    const ajusta = () => {
+      let d = 12;
+      for (let k = 0; k < 8; k++) {
+        dist = d;
+        const b = marco();
+        const esc = Math.max((b.x1 - b.x0) / W, (b.y1 - b.y0) / H);
+        if (!Number.isFinite(esc) || esc <= 0) break;
+        if (Math.abs(esc - 1) < 0.01) break;
+        d = Math.max(4.2, Math.min(80, d * esc));
+      }
+      return d;
+    };
+    // El giro: la cadena se tumba mas o menos segun la forma del mar libre.
+    // Con el panel abierto (hueco ancho) queda mas de lado; plegado (hueco
+    // alto) se endereza en diagonal y la camara se ACERCA en vez de solo
+    // bajar. Se prefiere el giro de siempre si la ganancia es pequena.
+    let mejor = null;
+    for (const gy of GIROS_MOVIL) {
+      yaw = gy;
+      const d = ajusta();
+      const nota = d * (1 + 0.05 * Math.abs(gy - BASE_MOVIL.yaw));
+      if (!mejor || nota < mejor.nota) mejor = { yaw: gy, d, nota };
+    }
+    yaw = mejor.yaw;
+    const d = mejor.d;
+    dist = d;
+    const b = marco();
+    const dx = (ancho / 2) - (b.x0 + b.x1) / 2;
+    const dy = (arriba + abajo) / 2 - (b.y0 + b.y1) / 2;
+    const meta = { d, yaw: mejor.yaw, lx: -2 * dx / ancho, ly: 2 * dy / alto };
+    // el tope: algo mas lejos que el encuadre mas abierto (panel plegado o no)
+    distMaxMovil = Math.max(distMaxMovil, d * 1.5);
+    ({ yaw, pitch, dist, tx, tz, lenteX, lenteY } = guarda);
+    if (tocada) { render(0); return; }
+    BASE.dist = meta.d; BASE.yaw = meta.yaw;
+    pitch = BASE.pitch; tx = BASE.tx; tz = BASE.tz;
+    ladosPuestos = false;                         // los rotulos de sol se recolocan
+    if (animar && raf && !reducido) {
+      viaje = { t0: performance.now(), dur: 480, d0: dist, d1: meta.d,
+        w0: yaw, w1: meta.yaw, x0: lenteX, x1: meta.lx, y0: lenteY, y1: meta.ly };
+    } else {
+      viaje = null;
+      yaw = meta.yaw; dist = meta.d; lenteX = meta.lx; lenteY = meta.ly;
+    }
+    render(0);
   }
 
   /* Encuadre: el desplazamiento de lente corre la imagen entera sin cambiar
@@ -18376,11 +19055,20 @@ function montarMapa3D(el, nodos, op = {}) {
      derecha de la columna de actos. Hacia abajo: sitio para las pantallas
      bajo la banda de titulo, sin sacar del cuadro la punta sur de Hawaiʻi.
      Al montar y cuando cambia el tamano del mapa, la banda o la columna. */
-  function encuadrar() {
+  function encuadrar(animar = false) {
     ancho = el.clientWidth || ancho; alto = el.clientHeight || alto;
-    lenteX = 0; lenteY = 0;
     medirTecho();
-    if (ancho < 760 || izqPx > ancho - 360 || !soles.some((s) => s.pantalla)) {
+    el.classList.toggle('mapa3d--estrecho', ancho < 760);
+    if (ancho < 760) {
+      if (!tocada) Object.assign(BASE, BASE_MOVIL);
+      encuadreMovil(animar); return;
+    }
+    if (BASE.yaw !== BASE_ESCRITORIO.yaw) {
+      Object.assign(BASE, BASE_ESCRITORIO);
+      yaw = BASE.yaw; pitch = BASE.pitch; tx = BASE.tx; tz = BASE.tz; dist = BASE.dist = DIST0;
+    }
+    lenteX = 0; lenteY = 0;
+    if ( izqPx > ancho - 360 || !soles.some((s) => s.pantalla)) {
       if (Math.abs(dist - BASE.dist) < 1e-6) BASE.dist = dist = DIST0;
       render(0); return;
     }
@@ -18426,9 +19114,12 @@ function montarMapa3D(el, nodos, op = {}) {
   }
 
   let vistaClave = '';
+  // en el telefono cuenta tambien el borde de arriba del panel
+  const claveVista = () => [el.clientWidth, el.clientHeight, Math.round(techoPx), Math.round(izqPx)]
+    .concat(el.clientWidth < 760 ? [Math.round(bajoPx)] : []).join('x');
   const ro = new ResizeObserver(() => {
     medirTecho();
-    const clave = [el.clientWidth, el.clientHeight, Math.round(techoPx), Math.round(izqPx)].join('x');
+    const clave = claveVista();
     if (clave !== vistaClave) { vistaClave = clave; encuadrar(); }
     else render(0);   // siempre: un frame nuevo ya
   });
@@ -18437,8 +19128,17 @@ function montarMapa3D(el, nodos, op = {}) {
   if (columna) ro.observe(columna);
   render(0);
   encuadrar();
-  vistaClave = [el.clientWidth, el.clientHeight, Math.round(techoPx), Math.round(izqPx)].join('x');
+  vistaClave = claveVista();
   vigilar();
+  // con las letras ya cargadas cambian los anchos de rotulos: se vuelven a
+  // medir y el telefono se re-encuadra (si nadie ha movido la camara)
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      puntosEncaje = null; ladosPuestos = false;
+      for (const s of soles) s.rw = 0;
+      if (estrecho()) encuadrar();
+    }).catch(() => {});
+  }
 
   return {
     marcarVisitado(id) {
@@ -45622,8 +46322,38 @@ function montarPanelMovil() {
   cerrar.type = 'button';
   cerrar.className = 'panel-min';
   cerrar.setAttribute('aria-label', 'Hide the panel and show the whole map');
-  cerrar.innerHTML = '<span>Hide panel</span><i aria-hidden="true"></i>';
+  cerrar.innerHTML = '<span>Hide</span><i aria-hidden="true"></i>';
   panel.insertBefore(cerrar, panel.firstChild);
+
+  // La frase de presentacion: en telefono el CSS la corta a dos lineas; un
+  // toque (o Enter) la abre entera y otro la vuelve a cortar.
+  const que = panel.querySelector('.portada__que');
+  const telefono = window.matchMedia('(max-width: 760px)');
+  if (que) {
+    const ajustaQue = () => {
+      if (telefono.matches) {
+        que.setAttribute('role', 'button');
+        que.tabIndex = 0;
+        que.setAttribute('aria-expanded', String(que.classList.contains('portada__que--abierta')));
+      } else {
+        que.removeAttribute('role');
+        que.removeAttribute('tabindex');
+        que.removeAttribute('aria-expanded');
+        que.classList.remove('portada__que--abierta');
+      }
+    };
+    const alterna = () => {
+      if (!telefono.matches) return;
+      que.classList.toggle('portada__que--abierta');
+      ajustaQue();
+    };
+    que.addEventListener('click', alterna);
+    que.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { if (telefono.matches) { e.preventDefault(); alterna(); } }
+    });
+    if (telefono.addEventListener) telefono.addEventListener('change', ajustaQue);
+    ajustaQue();
+  }
 
   const abrir = document.createElement('button');
   abrir.type = 'button';

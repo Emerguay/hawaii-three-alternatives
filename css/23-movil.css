@@ -43,41 +43,110 @@
   /* El mapa vive entre la banda y el panel. */
   #portada ~ #nube, #nube, #nube.mapa3d { inset: 5.6rem 0 0 0; }
 
-  /* El panel de actos: abajo, a lo ancho, con altura acotada y su propio
-     desplazamiento; los dos botones quedan siempre a la vista. */
+  /* El panel de actos: abajo, a lo ancho y BAJITO, para que el mapa se vea
+     en mas de la mitad de la pantalla. Rejilla de dos columnas: arriba la
+     frase (dos lineas, se abre con un toque) y el boton de plegar a su lado;
+     debajo los actos I-III como tres fichas en fila, el IV con sus tres soles
+     en otra fila, y los dos botones lado a lado. */
   .portada__cabeza {
     top: auto;
     left: .6rem;
     right: .6rem;
-    bottom: .6rem;
+    bottom: calc(.6rem + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-width: none;
     transform: none;
-    max-height: 50vh;
-    max-height: 50dvh;
-    padding: .9rem .95rem 0;
-    gap: .4rem;
+    max-height: 46vh;
+    max-height: 46dvh;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    padding: .55rem .7rem 0;
+    gap: .4rem .5rem;
   }
-  .portada__que { max-width: none; font-size: 14px; line-height: 1.5; }
-  .portada__acto { padding: .4rem .55rem; gap: .5rem; }
+  .portada__cabeza > :not(.panel-min):not(.portada__que) { grid-column: 1 / -1; }
+
+  /* La frase: dos lineas y puntos suspensivos; un toque la abre entera. */
+  .portada__que {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    max-width: none;
+    font-size: 13.5px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .portada__que.portada__que--abierta { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+  .portada__como { display: none; }
+
+  /* Actos I-III: tres fichas en una fila (numeral romano + titulo). */
+  .portada__actos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .35rem;
+    margin: 0;
+  }
+  .portada__acto {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    padding: .25rem .45rem;
+  }
+  .portada__acto:hover, .portada__acto:focus-visible { transform: none; }
+  .portada__acto-n { font-size: 1.2rem; line-height: 1; }
+  .portada__acto-titulo { font-size: 14px; line-height: 1.15; }
+  .portada__acto-sub, .portada__acto-anios { display: none; }
+
+  /* Acto IV: cabecera de una linea y los tres soles como fichas en fila. */
+  .portada__acto--alt {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .3rem;
+    margin-top: 0;
+    padding: .3rem .4rem .4rem;
+  }
+  .portada__acto--alt .portada__alt-cab { grid-template-columns: auto 1fr; gap: .4rem; align-items: center; padding-left: .05rem; }
+  .portada__acto--alt .portada__acto-n { font-size: 1.05rem; }
+  .portada__acto--alt .portada__acto-titulo { font-size: 13.5px; }
+  .portada__alts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+  .portada__alt, .portada__alt--logo {
+    grid-template-columns: 1.15rem minmax(0, 1fr);
+    gap: .3rem;
+    min-height: 44px;
+    padding: .25rem .35rem .25rem .3rem;
+  }
+  .portada__alt:hover, .portada__alt:focus-visible { translate: none; }
+  .portada__alt-sol { width: 1.15rem; height: 1.15rem; }
+  .portada__alt-sol i { width: .68rem; height: .68rem; }
+  .portada__alt-n, .portada__alt-logo, .portada__alt-txt small { display: none; }
+  .portada__alt-txt b { font-size: 13px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: normal; }
+
+  /* Los dos botones, lado a lado, siempre a la vista al pie. */
   .portada__botones {
     position: sticky;
     bottom: 0;
     z-index: 2;
-    margin: 0 -.95rem;
-    padding: .6rem .95rem .8rem;
+    grid-template-columns: 1.3fr 1fr;
+    gap: .4rem;
+    margin: 0 -.7rem;
+    padding: .1rem .7rem .6rem;
     background: var(--espuma);
-    border-top: 1px solid var(--borde);
   }
   .portada__botones .portada__empezar {
     min-height: 44px;
-    padding: .55rem .8rem;
-    font-size: 13px;
-    letter-spacing: .08em;
+    padding: .4rem .55rem;
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: .05em;
+    text-align: center;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: .4rem;
+    gap: .3rem;
   }
 
   /* Ayuda y mandos del mapa: fuera del camino del panel. */
@@ -306,19 +375,20 @@
 
 @media (max-width: 760px) {
 
-  /* El boton de plegar: una pastilla pegada arriba del panel, que se queda al
-     desplazar. Tenue, como el de Bibliography. */
+  /* El boton de plegar: una pastilla en la esquina de la cabecera, al lado
+     de la frase (no ocupa una fila propia). Tenue, como el de Bibliography. */
   .panel-min {
-    position: sticky;
-    top: -.9rem;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
     z-index: 4;
-    justify-self: center;
     display: inline-flex;
     align-items: center;
-    gap: .45rem;
-    height: 32px;
-    margin: -.35rem 0 .1rem;
-    padding: 0 .85rem;
+    gap: .4rem;
+    height: 40px;
+    margin: 0;
+    padding: 0 .75rem;
     border: 1px solid var(--borde);
     border-radius: 999px;
     background: color-mix(in srgb, var(--espuma) 92%, transparent);

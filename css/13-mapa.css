@@ -37,6 +37,19 @@
 
 .mapa--agarrado .mapa3d__lienzo { cursor: grabbing; }
 
+/* El dedo es del mapa en TODO el contenedor: si el gesto empieza sobre un
+   sol, su rotulo, un pin, una pila, el ave o un nombre de isla, el navegador
+   no se lo queda (antes mandaba pointercancel a los pocos px). Sin efecto
+   con raton. */
+#nube.mapa3d,
+#nube.mapa3d * { touch-action: none; }
+
+/* Telefono: al arrastrar, un pin (z-index de miles, en linea) podia quedar
+   encima de + / − / ⌂ y robarles el toque. Los mandos, siempre arriba. */
+@media (max-width: 760px) {
+  #nube.mapa3d .mapa-mandos { z-index: 5100; }
+}
+
 .mapa3d__capa {
   position: absolute;
   inset: 0;
@@ -320,6 +333,35 @@
   opacity: 1;
   text-shadow: 0 0 2px var(--espuma), 0 0 4px var(--espuma), 0 0 8px var(--espuma), 0 0 1px var(--espuma);
 }
+/* TELEFONO (mapa3d.js pone .mapa3d--estrecho): el rotulo de cada sol, algo
+   mas pequeno, y del lado que menos tapa islas y chinchetas (el JS elige:
+   bajo el disco por defecto, encima, a la izquierda o a la derecha) */
+.mapa3d--estrecho .sol3d__nombre { font-size: 18px; }
+.mapa3d--estrecho .sol3d__n { font-size: 8.5px; letter-spacing: .22em; }
+.mapa3d--estrecho .sol3d__n::before,
+.mapa3d--estrecho .sol3d__n::after { width: 11px; }
+.mapa3d--estrecho .sol3d__rotulo { translate: calc(-50% + var(--rx, 0px)) 0; }
+.mapa3d--estrecho .sol3d--r-arriba .sol3d__rotulo {
+  top: auto;
+  bottom: calc(var(--r) * 2.2 + 4px);
+}
+.mapa3d--estrecho .sol3d--r-izq .sol3d__rotulo,
+.mapa3d--estrecho .sol3d--r-der .sol3d__rotulo {
+  top: 0;
+  translate: 0 -50%;
+}
+.mapa3d--estrecho .sol3d--r-izq .sol3d__rotulo {
+  left: auto;
+  right: calc(var(--r) * 1.9 + 8px);
+  justify-items: end;
+  text-align: right;
+}
+.mapa3d--estrecho .sol3d--r-der .sol3d__rotulo {
+  left: calc(var(--r) * 1.9 + 8px);
+  justify-items: start;
+  text-align: left;
+}
+
 .rotulo3d--cumbre i {
   order: 2;
   width: 0;
