@@ -549,6 +549,39 @@ function montarBarra() {
   marcarBarra(null);
 }
 
+/* --- El panel de la portada, plegable (telefono) ---------------------------
+   En telefono el panel de actos tapa casi todo el mapa: un boton dentro del
+   panel lo repliega y un boton tenue «Open panel» lo vuelve a abrir. El
+   estado vive en body[data-panel]; en escritorio el CSS no pinta los botones. */
+function montarPanelMovil() {
+  const panel = document.querySelector('.portada__cabeza');
+  if (!panel) return;
+  const cerrar = document.createElement('button');
+  cerrar.type = 'button';
+  cerrar.className = 'panel-min';
+  cerrar.setAttribute('aria-label', 'Hide the panel and show the whole map');
+  cerrar.innerHTML = '<span>Hide panel</span><i aria-hidden="true"></i>';
+  panel.insertBefore(cerrar, panel.firstChild);
+
+  const abrir = document.createElement('button');
+  abrir.type = 'button';
+  abrir.className = 'panel-abrir';
+  abrir.setAttribute('aria-label', 'Open the panel');
+  abrir.setAttribute('aria-expanded', 'false');
+  abrir.innerHTML = '<i aria-hidden="true"></i><span>Open panel</span>';
+  document.body.appendChild(abrir);
+
+  const poner = (cerrado) => {
+    if (cerrado) document.body.dataset.panel = 'cerrado';
+    else delete document.body.dataset.panel;
+    abrir.setAttribute('aria-expanded', String(!cerrado));
+    panel.toggleAttribute('inert', cerrado);
+  };
+  cerrar.addEventListener('click', () => poner(true));
+  abrir.addEventListener('click', () => poner(false));
+  poner(false);
+}
+
 /* --- El ciclo de actos ------------------------------------------------------
    En la portada, cada 5 s se enciende un acto (I, II, III) y los otros dos se
    apagan a transparencia; los soles no se tocan. La casita del mapa (⌂) lo
@@ -711,6 +744,8 @@ function arrancar() {
   montarActos();
   montarBarra();
   try { montarCiclo(); } catch (e) { console.warn('[app] sin ciclo de actos', e); }
+
+  try { montarPanelMovil(); } catch (e) { console.warn('[app] sin control del panel', e); }
 
   try { montarBotonBibliografia(document.body); }
   catch (e) { console.warn('[app] sin boton de bibliografia', e); }

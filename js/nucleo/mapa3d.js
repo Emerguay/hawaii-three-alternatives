@@ -853,8 +853,8 @@ export function montarMapa3D(el, nodos, op = {}) {
       luzSI[i] = (0.95 + 0.7 * s.foco) * pulso * (s.entra >= 0 ? 1 + 2.5 * Math.min(1, (T - s.entra) / 0.5) : 1);
       // particulas: nacen en el borde, se alejan y suben despacio
       if (!reducido) {
-        s.acum += dt * (11 + 10 * s.foco);
-        while (s.acum >= 1 && s.parts.length < 70) {
+        s.acum += dt * (tactil ? 5 : 11 + 10 * s.foco);
+        while (s.acum >= 1 && s.parts.length < (tactil ? 22 : 70)) {
           s.acum -= 1;
           const a0 = Math.random() * Math.PI * 2;
           s.parts.push({
@@ -1260,8 +1260,13 @@ export function montarMapa3D(el, nodos, op = {}) {
     return ojo;
   }
 
+  // Pantalla tactil (telefono, tableta): menos pixeles y menos fotogramas en
+  // reposo, para que el dedo mande y el mapa no se cuelgue ni caliente.
+  const tactil = window.matchMedia('(pointer: coarse)').matches;
+  let tUltimo = 0;
+
   function render(dt = 0) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, tactil ? 1.25 : 2);
     const cw = el.clientWidth, ch = el.clientHeight;
     if (!cw || !ch) return;
     if (lienzo.width !== cw * dpr || lienzo.height !== ch * dpr) {
@@ -1292,6 +1297,8 @@ export function montarMapa3D(el, nodos, op = {}) {
   function bucle(ms) {
     raf = 0;
     if (!activo()) return;
+    if (tactil && panId === null && ms - tUltimo < 33) { raf = requestAnimationFrame(bucle); return; }
+    tUltimo = ms;
     const t = ms / 1000;
     const dt = tPrev ? Math.min(0.05, Math.max(0, t - tPrev)) : 0;
     tPrev = t;

@@ -296,3 +296,116 @@
   .info--kai .kai-i__mando { flex-wrap: wrap; }
   .info--kai .kai-i__mando--placa { overflow: visible; }
 }
+
+/* =============================================================================
+   PANEL PLEGABLE (telefono) y mapa mas ligero en pantallas tactiles
+   ========================================================================== */
+
+/* En escritorio y tableta ancha los botones del panel no existen. */
+.panel-min, .panel-abrir { display: none; }
+
+@media (max-width: 760px) {
+
+  /* El boton de plegar: una pastilla pegada arriba del panel, que se queda al
+     desplazar. Tenue, como el de Bibliography. */
+  .panel-min {
+    position: sticky;
+    top: -.9rem;
+    z-index: 4;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    height: 32px;
+    margin: -.35rem 0 .1rem;
+    padding: 0 .85rem;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--espuma) 92%, transparent);
+    color: var(--tinta-tenue);
+    font-family: var(--fuente-titulo);
+    font-style: italic;
+    font-size: 14px;
+    cursor: pointer;
+    opacity: .85;
+  }
+  .panel-min i {
+    width: 7px;
+    height: 7px;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -2px;
+  }
+
+  /* Plegado: el panel baja y se va; el mapa queda libre. */
+  .portada__cabeza {
+    transition: transform .38s cubic-bezier(.22, 1, .36, 1), opacity .25s ease, visibility 0s linear 0s;
+  }
+  body[data-panel="cerrado"] .portada__cabeza {
+    transform: translateY(calc(100% + 1.5rem));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform .38s cubic-bezier(.22, 1, .36, 1), opacity .25s ease, visibility 0s linear .38s;
+  }
+
+  /* Open panel: tenue, abajo al centro, solo con el panel plegado y en el mapa. */
+  body[data-panel="cerrado"][data-estado="nube"] .panel-abrir {
+    position: fixed;
+    left: 50%;
+    bottom: calc(.9rem + env(safe-area-inset-bottom, 0px));
+    translate: -50% 0;
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    height: 42px;
+    padding: 0 1.1rem 0 .9rem;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: var(--vidrio);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: var(--sombra-s);
+    color: var(--tinta-tenue);
+    font-family: var(--fuente-titulo);
+    font-style: italic;
+    font-size: 16px;
+    opacity: .72;
+    cursor: pointer;
+    animation: panel-abrir-entra .4s cubic-bezier(.22, 1, .36, 1);
+  }
+  body[data-panel="cerrado"][data-estado="nube"] .panel-abrir:active { opacity: 1; }
+  .panel-abrir i {
+    width: 7px;
+    height: 7px;
+    border-left: 1.6px solid currentColor;
+    border-top: 1.6px solid currentColor;
+    rotate: 45deg;
+    translate: 0 2px;
+  }
+  @keyframes panel-abrir-entra { from { opacity: 0; translate: -50% 14px; } }
+
+  /* Con el panel plegado los mandos bajan un poco para no pegarse a la banda. */
+  body[data-panel="cerrado"] .mapa-mandos { top: .8rem; }
+}
+
+/* Pantallas tactiles de cualquier ancho: menos efectos caros por fotograma. */
+@media (pointer: coarse) {
+  /* sin desenfoque de fondo sobre el mapa mientras se mueve */
+  .mapa3d__capa .pin3d,
+  .mapa3d__capa .sol3d,
+  .mapa3d__capa .proy3d { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* los pines no necesitan sombra proyectada recalculada en cada fotograma */
+  .mapa3d__capa .pin3d__cabeza { box-shadow: 0 2px 4px rgba(5, 20, 28, .45); }
+  .pin3d[data-forma="hexa"] .pin3d__cabeza { filter: none; }
+  /* ondas, gota y ola: quietas al arrastrar (el mapa lo marca con .mapa--agarrado) */
+  .mapa--agarrado .pin3d--eco::before,
+  .mapa--agarrado .pin3d--eco::after,
+  .mapa--agarrado .pin3d__ola > i,
+  .mapa--agarrado .pin3d--ola .pin3d__sombra::before,
+  .mapa--agarrado .pin3d--ola .pin3d__sombra::after,
+  .mapa--agarrado .pin3d--gota .pin3d__mastil::after,
+  .mapa--agarrado .ave3d__ala { animation-play-state: paused; }
+}

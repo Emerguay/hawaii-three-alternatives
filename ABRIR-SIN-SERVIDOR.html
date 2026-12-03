@@ -12729,6 +12729,119 @@ body[data-vista="alt"] .flecha-sig { display: none; }
   .info--kai .kai-i__mando--placa { overflow: visible; }
 }
 
+/* =============================================================================
+   PANEL PLEGABLE (telefono) y mapa mas ligero en pantallas tactiles
+   ========================================================================== */
+
+/* En escritorio y tableta ancha los botones del panel no existen. */
+.panel-min, .panel-abrir { display: none; }
+
+@media (max-width: 760px) {
+
+  /* El boton de plegar: una pastilla pegada arriba del panel, que se queda al
+     desplazar. Tenue, como el de Bibliography. */
+  .panel-min {
+    position: sticky;
+    top: -.9rem;
+    z-index: 4;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    height: 32px;
+    margin: -.35rem 0 .1rem;
+    padding: 0 .85rem;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--espuma) 92%, transparent);
+    color: var(--tinta-tenue);
+    font-family: var(--fuente-titulo);
+    font-style: italic;
+    font-size: 14px;
+    cursor: pointer;
+    opacity: .85;
+  }
+  .panel-min i {
+    width: 7px;
+    height: 7px;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -2px;
+  }
+
+  /* Plegado: el panel baja y se va; el mapa queda libre. */
+  .portada__cabeza {
+    transition: transform .38s cubic-bezier(.22, 1, .36, 1), opacity .25s ease, visibility 0s linear 0s;
+  }
+  body[data-panel="cerrado"] .portada__cabeza {
+    transform: translateY(calc(100% + 1.5rem));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform .38s cubic-bezier(.22, 1, .36, 1), opacity .25s ease, visibility 0s linear .38s;
+  }
+
+  /* Open panel: tenue, abajo al centro, solo con el panel plegado y en el mapa. */
+  body[data-panel="cerrado"][data-estado="nube"] .panel-abrir {
+    position: fixed;
+    left: 50%;
+    bottom: calc(.9rem + env(safe-area-inset-bottom, 0px));
+    translate: -50% 0;
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    height: 42px;
+    padding: 0 1.1rem 0 .9rem;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: var(--vidrio);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: var(--sombra-s);
+    color: var(--tinta-tenue);
+    font-family: var(--fuente-titulo);
+    font-style: italic;
+    font-size: 16px;
+    opacity: .72;
+    cursor: pointer;
+    animation: panel-abrir-entra .4s cubic-bezier(.22, 1, .36, 1);
+  }
+  body[data-panel="cerrado"][data-estado="nube"] .panel-abrir:active { opacity: 1; }
+  .panel-abrir i {
+    width: 7px;
+    height: 7px;
+    border-left: 1.6px solid currentColor;
+    border-top: 1.6px solid currentColor;
+    rotate: 45deg;
+    translate: 0 2px;
+  }
+  @keyframes panel-abrir-entra { from { opacity: 0; translate: -50% 14px; } }
+
+  /* Con el panel plegado los mandos bajan un poco para no pegarse a la banda. */
+  body[data-panel="cerrado"] .mapa-mandos { top: .8rem; }
+}
+
+/* Pantallas tactiles de cualquier ancho: menos efectos caros por fotograma. */
+@media (pointer: coarse) {
+  /* sin desenfoque de fondo sobre el mapa mientras se mueve */
+  .mapa3d__capa .pin3d,
+  .mapa3d__capa .sol3d,
+  .mapa3d__capa .proy3d { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* los pines no necesitan sombra proyectada recalculada en cada fotograma */
+  .mapa3d__capa .pin3d__cabeza { box-shadow: 0 2px 4px rgba(5, 20, 28, .45); }
+  .pin3d[data-forma="hexa"] .pin3d__cabeza { filter: none; }
+  /* ondas, gota y ola: quietas al arrastrar (el mapa lo marca con .mapa--agarrado) */
+  .mapa--agarrado .pin3d--eco::before,
+  .mapa--agarrado .pin3d--eco::after,
+  .mapa--agarrado .pin3d__ola > i,
+  .mapa--agarrado .pin3d--ola .pin3d__sombra::before,
+  .mapa--agarrado .pin3d--ola .pin3d__sombra::after,
+  .mapa--agarrado .pin3d--gota .pin3d__mastil::after,
+  .mapa--agarrado .ave3d__ala { animation-play-state: paused; }
+}
+
 </style>
 <style media="print">
 /* === ./css/05-impresion.css === */
@@ -17482,8 +17595,8 @@ function montarMapa3D(el, nodos, op = {}) {
       luzSI[i] = (0.95 + 0.7 * s.foco) * pulso * (s.entra >= 0 ? 1 + 2.5 * Math.min(1, (T - s.entra) / 0.5) : 1);
       // particulas: nacen en el borde, se alejan y suben despacio
       if (!reducido) {
-        s.acum += dt * (11 + 10 * s.foco);
-        while (s.acum >= 1 && s.parts.length < 70) {
+        s.acum += dt * (tactil ? 5 : 11 + 10 * s.foco);
+        while (s.acum >= 1 && s.parts.length < (tactil ? 22 : 70)) {
           s.acum -= 1;
           const a0 = Math.random() * Math.PI * 2;
           s.parts.push({
@@ -17889,8 +18002,13 @@ function montarMapa3D(el, nodos, op = {}) {
     return ojo;
   }
 
+  // Pantalla tactil (telefono, tableta): menos pixeles y menos fotogramas en
+  // reposo, para que el dedo mande y el mapa no se cuelgue ni caliente.
+  const tactil = window.matchMedia('(pointer: coarse)').matches;
+  let tUltimo = 0;
+
   function render(dt = 0) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, tactil ? 1.25 : 2);
     const cw = el.clientWidth, ch = el.clientHeight;
     if (!cw || !ch) return;
     if (lienzo.width !== cw * dpr || lienzo.height !== ch * dpr) {
@@ -17921,6 +18039,8 @@ function montarMapa3D(el, nodos, op = {}) {
   function bucle(ms) {
     raf = 0;
     if (!activo()) return;
+    if (tactil && panId === null && ms - tUltimo < 33) { raf = requestAnimationFrame(bucle); return; }
+    tUltimo = ms;
     const t = ms / 1000;
     const dt = tPrev ? Math.min(0.05, Math.max(0, t - tPrev)) : 0;
     tPrev = t;
@@ -45491,6 +45611,39 @@ function montarBarra() {
   marcarBarra(null);
 }
 
+/* --- El panel de la portada, plegable (telefono) ---------------------------
+   En telefono el panel de actos tapa casi todo el mapa: un boton dentro del
+   panel lo repliega y un boton tenue «Open panel» lo vuelve a abrir. El
+   estado vive en body[data-panel]; en escritorio el CSS no pinta los botones. */
+function montarPanelMovil() {
+  const panel = document.querySelector('.portada__cabeza');
+  if (!panel) return;
+  const cerrar = document.createElement('button');
+  cerrar.type = 'button';
+  cerrar.className = 'panel-min';
+  cerrar.setAttribute('aria-label', 'Hide the panel and show the whole map');
+  cerrar.innerHTML = '<span>Hide panel</span><i aria-hidden="true"></i>';
+  panel.insertBefore(cerrar, panel.firstChild);
+
+  const abrir = document.createElement('button');
+  abrir.type = 'button';
+  abrir.className = 'panel-abrir';
+  abrir.setAttribute('aria-label', 'Open the panel');
+  abrir.setAttribute('aria-expanded', 'false');
+  abrir.innerHTML = '<i aria-hidden="true"></i><span>Open panel</span>';
+  document.body.appendChild(abrir);
+
+  const poner = (cerrado) => {
+    if (cerrado) document.body.dataset.panel = 'cerrado';
+    else delete document.body.dataset.panel;
+    abrir.setAttribute('aria-expanded', String(!cerrado));
+    panel.toggleAttribute('inert', cerrado);
+  };
+  cerrar.addEventListener('click', () => poner(true));
+  abrir.addEventListener('click', () => poner(false));
+  poner(false);
+}
+
 /* --- El ciclo de actos ------------------------------------------------------
    En la portada, cada 5 s se enciende un acto (I, II, III) y los otros dos se
    apagan a transparencia; los soles no se tocan. La casita del mapa (⌂) lo
@@ -45653,6 +45806,8 @@ function arrancar() {
   montarActos();
   montarBarra();
   try { montarCiclo(); } catch (e) { console.warn('[app] sin ciclo de actos', e); }
+
+  try { montarPanelMovil(); } catch (e) { console.warn('[app] sin control del panel', e); }
 
   try { montarBotonBibliografia(document.body); }
   catch (e) { console.warn('[app] sin boton de bibliografia', e); }
