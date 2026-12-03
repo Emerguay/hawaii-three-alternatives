@@ -1,0 +1,219 @@
+@charset "UTF-8";
+/* =============================================================================
+   13-nube.css  ·  la constelacion, con tema y con ficha
+   -----------------------------------------------------------------------------
+   DOS PROBLEMAS QUE ARREGLA.
+
+   1. Trece esferas de colores no se distinguen. Daban la jerarquia (el color
+      de la isla, el racimo, lo leido) pero no decian de QUE va cada nodo.
+      Ahora cada uno lleva el dibujo de su tema: el ave en el ʻoʻo, los
+      edificios en la costa, la ola en el mar, la hoja de kalo en el pueblo.
+      Es el mismo emblema que abre la seccion, asi que el nodo y la lamina se
+      reconocen entre si.
+
+   2. Habia mucho hueco libre a izquierda y derecha. Ahora, al pasar por un
+      nodo o al llegar con el teclado, ahi se abre una ficha con la imagen
+      real de la seccion y su frase. Se puede recorrer el visor entero sin
+      entrar en nada, que es justo lo que uno quiere antes de exponer.
+   ========================================================================== */
+
+/* --- El glifo del nodo ----------------------------------------------------- */
+
+#nube .nube-glifo {
+  position: absolute;
+  inset: 18%;
+  display: grid;
+  place-items: center;
+  color: var(--nube-color, var(--acento));
+  pointer-events: none;
+  /* Un filo oscuro por detras, para que la silueta se lea tambien cuando pasa
+     por delante del halo de otro nodo. */
+  filter: drop-shadow(0 1px 2px rgba(10, 7, 5, .9));
+  transition: transform var(--dur-media) var(--curva);
+}
+
+#nube .nube-glifo svg { width: 100%; height: 100%; display: block; }
+
+/* El trazo del emblema se dibuja entero: en la constelacion no hay espacio
+   para una animacion de entrada por nodo. */
+#nube .nube-glifo .t-trazo { stroke-dasharray: none; stroke-dashoffset: 0; }
+#nube .nube-glifo .t-brote { opacity: 1; transform: none; }
+
+/* Los nodos lejanos pierden el glifo y se quedan en punto: a esa escala el
+   dibujo seria ruido. */
+#nube .nube-nodo--lejos .nube-glifo { opacity: .35; }
+
+#nube .nube-nodo:hover .nube-glifo,
+#nube .nube-nodo:focus-visible .nube-glifo { transform: scale(1.12); }
+
+/* --- La ficha de vista previa ---------------------------------------------
+   Ocupa la columna libre. Nunca el centro: ahi esta la constelacion. ------- */
+
+#nube .nube-detalle {
+  /* se anulan las reglas de la barra inferior que traia el modulo */
+  position: absolute;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  top: 50%;
+  right: clamp(1rem, 3vw, 3rem);
+  display: block;
+  width: min(23rem, 30vw);
+  max-height: 86%;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--borde);
+  border-top: 3px solid var(--nube-color, var(--acento));
+  border-left: 1px solid var(--borde);
+  border-radius: var(--r-m);
+  background: var(--vidrio);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 26px 60px -34px rgba(0, 0, 0, .95);
+  transform: translateY(-50%);
+  transition: opacity var(--dur-media) var(--curva),
+              transform var(--dur-media) var(--curva);
+}
+
+#nube .nube-detalle[hidden] { display: none; }
+
+/* El lado lo decide el JavaScript segun donde este el nodo: la ficha se abre
+   siempre en el hueco libre, nunca encima de lo que se mira. */
+#nube .nube-detalle[data-lado="der"] { right: clamp(1rem, 3vw, 3rem); left: auto; }
+#nube .nube-detalle[data-lado="izq"] { left: clamp(1rem, 3vw, 3rem); right: auto; }
+
+/* Entra desde su propio lado. */
+@keyframes ficha-der { from { opacity: 0; transform: translate(1.5rem, -50%); } }
+@keyframes ficha-izq { from { opacity: 0; transform: translate(-1.5rem, -50%); } }
+#nube .nube-detalle[data-lado="der"]:not([hidden]) { animation: ficha-der .32s var(--curva); }
+#nube .nube-detalle[data-lado="izq"]:not([hidden]) { animation: ficha-izq .32s var(--curva); }
+
+/* La imagen real de la seccion, en duotono como en su lamina. */
+.nube-ficha__img {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--lava-0);
+}
+
+.nube-ficha__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(.5) sepia(.2) contrast(1.08) brightness(.82);
+  animation: ficha-zoom 9s ease-out forwards;
+}
+
+@keyframes ficha-zoom { from { transform: scale(1.14); } to { transform: scale(1.02); } }
+
+/* Un velo del color del nodo, para que la miniatura pertenezca a su isla. */
+.nube-ficha__img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--vidrio), transparent 65%),
+              var(--nube-color, var(--acento));
+  background-blend-mode: normal, color;
+  opacity: .5;
+  mix-blend-mode: normal;
+}
+
+.nube-ficha__cuerpo {
+  display: grid;
+  gap: .35rem;
+  padding: var(--e-3) var(--e-4) var(--e-4);
+}
+
+.nube-ficha__alto {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.nube-ficha__n {
+  font-family: var(--fuente-dato);
+  font-variant-numeric: tabular-nums;
+  color: var(--nube-color, var(--acento));
+}
+
+.nube-ficha__visto {
+  margin-left: auto;
+  padding: .1em .5em;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-l);
+  letter-spacing: .06em;
+}
+
+.nube-ficha__haw {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-xl);
+  line-height: 1.05;
+  color: var(--tinta);
+}
+
+.nube-ficha__tit {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: var(--t-s);
+  line-height: 1.25;
+  color: var(--nube-color, var(--acento));
+}
+
+/* La frase de la seccion, en la letra de mano: es la misma que luego abre la
+   lamina, asi que la ficha y la seccion se reconocen. */
+.nube-ficha__frase {
+  margin-top: .2rem;
+  font-family: var(--fuente-mano, var(--fuente-titulo));
+  font-size: 1.12rem;
+  line-height: 1.22;
+  color: var(--tinta-suave);
+}
+
+.nube-ficha__rubrica {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .04em;
+  color: var(--tinta-tenue);
+}
+
+.nube-ficha__entrar {
+  margin-top: .3rem;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--nube-color, var(--acento));
+}
+
+/* --- Pantallas estrechas --------------------------------------------------
+   No hay columna libre: la ficha vuelve a ser una barra abajo, mas corta.
+   ------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  #nube .nube-detalle,
+  #nube .nube-detalle[data-lado="der"],
+  #nube .nube-detalle[data-lado="izq"] {
+    top: auto;
+    bottom: var(--e-3);
+    left: var(--e-3);
+    right: var(--e-3);
+    width: auto;
+    max-height: 42%;
+    transform: none;
+    animation: none;
+  }
+  .nube-ficha__img { aspect-ratio: 21 / 9; }
+  .nube-ficha__frase { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #nube .nube-detalle, #nube .nube-glifo { transition: none; animation: none !important; }
+  .nube-ficha__img img { animation: none; transform: none; }
+}

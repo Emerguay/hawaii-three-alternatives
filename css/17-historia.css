@@ -1,0 +1,397 @@
+@charset "UTF-8";
+/* =============================================================================
+   17-historia.css  ·  la historia hilada y la bibliografia
+   -----------------------------------------------------------------------------
+   Todo lo que convierte trece laminas en UNA historia:
+     · la miga de acto en la cabecera de cada seccion
+     · el titulo en ingles primero, con la palabra hawaiana como nombre propio
+     · el relevo de capitulos (anterior / siguiente) al final de cada pase
+     · la pagina de bibliografia unificada (#/bibliografia), con scroll propio
+   ========================================================================== */
+
+/* El emblema de seccion, en tinta de isla: el pigmento pleno (amarillo de
+   Oʻahu, nacar de Niʻihau) se perdia sobre el papel. */
+.seccion__emblema { color: var(--isla-t, var(--acento)); }
+
+/* --- LA BARRA DE HISTORIA ------------------------------------------------------
+   Nueve muescas fijas arriba (01-09), coloreadas por acto, y tres puntos
+   solares para las alternativas (A1-A3): donde estas, que llevas leido, y
+   salto EN ORDEN a cualquier punto del relato. ---------------------------------- */
+
+#historia {
+  position: fixed;
+  top: calc(var(--e-3) + 0.35rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 38;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: .45rem .7rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-l);
+  background: var(--vidrio);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--sombra-s);
+}
+
+body[data-estado="nube"] #historia { display: none; }
+
+.historia__paso {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--acto-color, var(--acento));
+  color: var(--espuma);
+  font-family: var(--fuente-dato);
+  font-size: 9px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: .04em;
+  opacity: .32;
+  cursor: pointer;
+  transition: opacity var(--dur-rapida) var(--curva);
+}
+
+.historia__paso:hover,
+.historia__paso:focus-visible { opacity: .8; }
+
+.historia__paso--visto { opacity: .6; }
+
+.historia__paso--actual {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--espuma), 0 0 0 3.5px var(--acto-color, var(--acento));
+}
+
+/* El hueco entre el contexto (01-09) y las alternativas: una raya de tinta. */
+.historia__sep {
+  width: 1px;
+  height: 15px;
+  margin: 0 5px;
+  background: var(--tinta-tenue);
+  opacity: .45;
+}
+
+/* Los tres puntos solares A1-A3: un disco del color de su sol con halo. */
+.historia__paso--sol {
+  display: inline-flex;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 6px 0 2px;
+  background: color-mix(in srgb, var(--sol, var(--acento-calido)) 22%, var(--espuma));
+  color: var(--tinta);
+  opacity: .7;
+}
+
+.historia__paso--sol i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, var(--espuma) 0%, var(--sol, var(--acento-calido)) 50%);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--sol, var(--acento-calido)) 80%, transparent);
+}
+
+.historia__paso--sol.historia__paso--visto { opacity: .85; }
+
+.historia__paso--sol.historia__paso--actual {
+  opacity: 1;
+  background: var(--sol, var(--acento-calido));
+  box-shadow: 0 0 0 2px var(--espuma), 0 0 0 3.5px var(--sol, var(--acento-calido)),
+              0 0 14px color-mix(in srgb, var(--sol, var(--acento-calido)) 70%, transparent);
+}
+
+@media (max-width: 767px) {
+  #historia { display: none; }           /* en movil mandan los puntos del pase */
+}
+
+@media print {
+  #historia { display: none !important; }
+}
+
+/* --- La diapositiva de cierre (relevo + analisis + fuentes) -------------------- */
+
+.diapo--salidas .diapo__centro { max-width: 50rem; }
+.diapo--salidas .dossier { margin: 0 0 var(--e-4); }
+.diapo--salidas .fuentes { margin-top: var(--e-4); padding-top: var(--e-3); }
+
+/* --- La miga de acto ---------------------------------------------------------- */
+
+.seccion__acto {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45em;
+  padding: .22em .7em;
+  border-radius: var(--r-l);
+  background: var(--acto-color, var(--acento));
+  color: var(--espuma);
+  letter-spacing: .08em;
+}
+
+.seccion__acto b { font-weight: 700; }
+
+/* --- El titulo ingles-primero --------------------------------------------------- */
+
+.seccion__hawline {
+  margin: var(--e-2) 0 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-xl);
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.seccion__hawline .haw {
+  color: var(--isla-t, var(--acento));
+  font-weight: 500;
+}
+
+/* --- El relevo de capitulos ------------------------------------------------------ */
+
+.siguiente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: var(--e-3);
+  margin: 0 0 var(--e-5);
+}
+
+.siguiente__tarjeta {
+  display: grid;
+  gap: .15rem;
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-m);
+  background: linear-gradient(to bottom, var(--espuma), var(--lava-1));
+  text-decoration: none;
+  box-shadow: var(--sombra-s);
+  transition: transform var(--dur-rapida) var(--curva),
+              box-shadow var(--dur-rapida) var(--curva),
+              border-color var(--dur-rapida) var(--curva);
+}
+
+.siguiente__tarjeta:hover,
+.siguiente__tarjeta:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--isla, var(--acento));
+  box-shadow: var(--sombra-m);
+}
+
+.siguiente__tarjeta--luego { border-left: 4px solid var(--isla, var(--acento)); }
+.siguiente__tarjeta--antes { opacity: .8; }
+
+.siguiente__eti {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.siguiente__tit {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-l);
+  font-weight: 600;
+  color: var(--tinta);
+  line-height: 1.2;
+}
+
+.siguiente__tarjeta--luego .siguiente__tit { font-size: var(--t-xl); }
+
+.siguiente__haw {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: var(--t-s);
+  color: var(--isla-t, var(--tinta-tenue));
+}
+
+@media (max-width: 700px) {
+  .siguiente { grid-template-columns: 1fr; }
+  .siguiente__tarjeta--antes { order: 2; }
+}
+
+/* --- La cabecera de fuentes con su boton ------------------------------------------ */
+
+.fuentes__cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-3);
+  margin-bottom: var(--e-3);
+}
+
+.fuentes__cabecera .fuentes__titulo { margin: 0; }
+
+.fuentes__todas {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--acento);
+  text-decoration: none;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-l);
+  padding: .3em .9em;
+  white-space: nowrap;
+  transition: border-color var(--dur-rapida) var(--curva),
+              background var(--dur-rapida) var(--curva);
+}
+
+.fuentes__todas:hover,
+.fuentes__todas:focus-visible {
+  border-color: var(--acento);
+  background: var(--espuma);
+  color: var(--acento);
+}
+
+/* =============================================================================
+   LA PAGINA DE BIBLIOGRAFIA
+   Una columna con scroll vertical propio: aqui NO hay diapositivas.
+   ========================================================================== */
+
+body[data-vista="biblio"] #lector { overflow-y: auto; }
+body[data-vista="biblio"] .flecha,
+body[data-vista="biblio"] .pasos { display: none !important; }
+
+body[data-vista="biblio"] #recorrido {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: clamp(var(--e-5), 7vh, var(--e-8)) var(--e-4) var(--e-8);
+  height: auto;
+}
+
+.biblio { display: grid; gap: var(--e-5); }
+
+.biblio__cabecera { padding-top: var(--e-5); }
+
+.biblio__migas a,
+.biblio__pie a {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-s);
+  color: var(--acento);
+  text-decoration: none;
+}
+
+.biblio__migas a:hover, .biblio__pie a:hover { text-decoration: underline; }
+
+.biblio__titulo {
+  margin: var(--e-2) 0 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-3xl);
+  font-weight: 500;
+}
+
+.biblio__intro {
+  margin: var(--e-3) 0 0;
+  max-width: 60ch;
+  color: var(--tinta-suave);
+  line-height: 1.6;
+}
+
+/* --- Un grupo por capitulo -------------------------------------------------- */
+
+.biblio__grupo {
+  padding: var(--e-4) var(--e-5);
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--isla, var(--acento));
+  border-radius: var(--r-m);
+  background: linear-gradient(to bottom, var(--espuma), var(--lava-0));
+  box-shadow: var(--sombra-s);
+  scroll-margin-top: 5.5rem;   /* el ancla no queda bajo el boton de volver */
+}
+
+/* El grupo al que se llega desde una seccion se enciende un instante. */
+.biblio__grupo:target {
+  animation: biblio-llega 1.6s var(--curva);
+}
+
+@keyframes biblio-llega {
+  0%   { background: var(--lava-2); }
+  100% { background: linear-gradient(to bottom, var(--espuma), var(--lava-0)); }
+}
+
+.biblio__grupo-cab {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: .1rem var(--e-3);
+  margin-bottom: var(--e-3);
+}
+
+.biblio__grupo-migas {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.biblio__grupo-titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-xl);
+  font-weight: 600;
+}
+
+.biblio__grupo-titulo .haw {
+  margin-left: .4em;
+  font-size: .72em;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--isla-t, var(--tinta-tenue));
+}
+
+.biblio__volver {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--isla-t, var(--acento));
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.biblio__volver:hover { text-decoration: underline; color: var(--isla-t, var(--acento)); }
+
+.biblio__lista {
+  margin: 0;
+  padding-left: var(--e-5);
+  font-size: var(--t-s);
+  line-height: 1.7;
+  color: var(--tinta-suave);
+}
+
+/* Una clave citada sin entrada todavia: pendiente, en ambar discreto, no en
+   rojo de error. El hueco es real y se declara; la lista completa esta en
+   herramientas/fuentes-pendientes.md para consolidarla antes de la entrega. */
+.fuentes__pendiente {
+  color: var(--acento-calido);
+  font-style: italic;
+}
+
+.biblio__lista .fuentes__item { margin-bottom: var(--e-2); }
+
+.biblio__pie {
+  padding-bottom: var(--e-6);
+  font-size: var(--t-s);
+  color: var(--tinta-tenue);
+}
+
+/* --- Impresion: la bibliografia entera, en tinta --------------------------------- */
+
+@media print {
+  .biblio__grupo { border-color: #999; box-shadow: none; background: none; }
+  .biblio__volver, .biblio__migas { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siguiente__tarjeta { transition: none; }
+  .siguiente__tarjeta:hover { transform: none; }
+  .biblio__grupo:target { animation: none; }
+}

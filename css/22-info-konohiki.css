@@ -1,0 +1,762 @@
+@charset "UTF-8";
+/* =============================================================================
+   22-info-konohiki.css · infografia del capitulo 06 (solo .info--konohiki)
+   -----------------------------------------------------------------------------
+   Bipartito actores -> recursos con la silla vacia del FMI, y una ficha de
+   expediente a la derecha. Solo tokens de 00-tokens.css. Comentarios en
+   espanol sin tildes. UTF-8: no editar con PowerShell.
+   ========================================================================== */
+
+.info--konohiki { gap: var(--e-2); }
+.info--konohiki .info__titulo { font-size: clamp(1.2rem, .9rem + .9vw, 1.75rem); }
+.info--konohiki .info__lema { max-width: 74ch; font-size: 13px; line-height: 1.4; color: var(--tinta-suave); }
+.info--konohiki .info__pie {
+  max-width: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- el lienzo: diagrama a la izquierda, ficha a la derecha --------------- */
+.info--konohiki .kh {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(212px, 1fr);
+  gap: var(--e-3);
+  min-height: 0;
+}
+
+.info--konohiki .kh__mapa {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+  padding: 10px 10px 8px;
+  border-radius: var(--r-m);
+  border: 1px solid var(--borde);
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(14, 124, 140, .10), transparent 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(174, 106, 12, .10), transparent 65%),
+    linear-gradient(180deg, var(--lava-0), var(--lava-1));
+  box-shadow: var(--sombra-s);
+  overflow: hidden;
+}
+/* grano de papel muy suave */
+.info--konohiki .kh__mapa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(115deg, rgba(92, 61, 24, .025) 0 1px, transparent 1px 7px);
+  border-radius: inherit;
+}
+
+/* --- conmutador de modos --------------------------------------------------- */
+.info--konohiki .kh__modos {
+  position: relative;
+  justify-self: start;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--lava-2);
+  border: 1px solid var(--borde);
+  z-index: 2;
+}
+.info--konohiki .kh__modo {
+  position: relative;
+  z-index: 1;
+  padding: 5px 12px;
+  border: 0;
+  background: none;
+  font-family: var(--fuente-dato);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-media) var(--curva);
+}
+.info--konohiki .kh__modo[aria-pressed="true"] { color: var(--espuma); }
+.info--konohiki .kh__modo:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; border-radius: 999px; }
+.info--konohiki .kh__modo-luz {
+  position: absolute;
+  top: 3px; bottom: 3px; left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--acento-calido);
+  box-shadow: 0 2px 6px rgba(92, 61, 24, .3);
+  transition: translate var(--dur-lenta) var(--curva), background var(--dur-lenta) var(--curva);
+  translate: 100% 0;
+}
+.info--konohiki[data-modo="supuesto"] .kh__modo-luz { translate: 0 0; background: var(--acento); }
+
+/* --- la red ----------------------------------------------------------------- */
+.info--konohiki .kh__red {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(146px, 31%) minmax(0, 1fr) minmax(70px, 15%);
+  min-height: 0;
+  z-index: 1;
+}
+.info--konohiki .kh__cintas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 0;
+}
+
+.info--konohiki .kh__actores {
+  grid-column: 1;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 0;
+}
+.info--konohiki .kh__grupo {
+  flex: 0 0 auto;
+  padding: 4px 0 1px 2px;
+  font-family: var(--fuente-dato);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.info--konohiki .kh__grupo:first-child { padding-top: 0; }
+.info--konohiki .kh__grupo--fmi { color: var(--isla-kahoolawe-t); }
+.info--konohiki .kh__fila {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 30px;
+  display: flex;
+  align-items: stretch;
+  padding: 1px 0;
+}
+.info--konohiki .kh__fila--vacia { flex-grow: 1.4; max-height: 38px; }
+
+.info--konohiki .kh__actor {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 6px 0 7px;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--acento);
+  border-radius: 3px 6px 6px 3px;
+  background: rgba(253, 248, 234, .78);
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  line-height: 1.1;
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-rapida) var(--curva), border-color var(--dur-rapida) var(--curva),
+              translate var(--dur-media) var(--curva), opacity var(--dur-media) var(--curva);
+}
+.info--konohiki .kh__actor--interno { border-left-color: var(--acento-calido); }
+.info--konohiki .kh__actor--capital { border-left-color: var(--isla-lanai); }
+.info--konohiki .kh__actor--otros { border-left-color: var(--isla-molokai); }
+.info--konohiki .kh__nombre {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.info--konohiki .kh__pips,
+.info--konohiki .kh__peso { display: inline-flex; gap: 2px; flex: none; }
+.info--konohiki .kh__pips i,
+.info--konohiki .kh__peso i {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--lava-3);
+}
+.info--konohiki .kh__pips i.on { background: var(--acento); }
+.info--konohiki .kh__peso i { width: 7px; height: 7px; }
+.info--konohiki .kh__peso i.on { background: var(--acento-calido); }
+
+.info--konohiki .kh__actor:hover,
+.info--konohiki .kh__actor.es-foco { background: var(--espuma); border-color: var(--borde); border-left-color: inherit; }
+.info--konohiki .kh__actor:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.info--konohiki .kh__actor.es-activo {
+  background: var(--tinta);
+  color: var(--espuma);
+  border-color: var(--tinta);
+  border-left-color: var(--acento-calido);
+}
+.info--konohiki .kh__actor.es-activo .kh__pips i { background: rgba(253, 248, 234, .25); }
+.info--konohiki .kh__actor.es-activo .kh__pips i.on { background: var(--acento-calido); }
+.info--konohiki.kh--foco .kh__actor:not(.es-foco):not(.es-activo) { opacity: .45; }
+
+/* la silla vacia */
+.info--konohiki .kh__actor--vacio {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  border: 1.5px dashed var(--isla-kahoolawe);
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(135deg, rgba(117, 116, 108, .10) 0 4px, transparent 4px 9px),
+    var(--lava-0);
+  color: var(--isla-kahoolawe-t);
+}
+.info--konohiki .kh__actor--vacio .kh__nombre { font-weight: 700; }
+.info--konohiki .kh__sello {
+  font-family: var(--fuente-dato);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--alerta);
+}
+.info--konohiki .kh__actor--vacio.es-activo { background: var(--isla-kahoolawe-t); color: var(--espuma); border-color: var(--isla-kahoolawe-t); }
+.info--konohiki .kh__actor--vacio.es-activo .kh__sello { color: var(--espuma); }
+
+/* --- los recursos ----------------------------------------------------------- */
+.info--konohiki .kh__recursos {
+  grid-column: 3;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  min-height: 0;
+}
+.info--konohiki .kh__recurso {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 0;
+  padding: 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--fuente-dato);
+  color: var(--tinta);
+}
+.info--konohiki .kh__icono {
+  width: clamp(40px, 7.2vh, 62px);
+  height: clamp(40px, 7.2vh, 62px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--espuma), var(--lava-1) 70%);
+  border: 1.5px solid var(--borde);
+  box-shadow: 0 6px 14px -6px rgba(92, 61, 24, .45), inset 0 0 0 3px var(--espuma);
+  transition: scale var(--dur-media) var(--curva), box-shadow var(--dur-media) var(--curva), border-color var(--dur-media) var(--curva);
+}
+.info--konohiki .kh__rnombre {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.1;
+  text-align: center;
+}
+.info--konohiki .kh__recurso:hover .kh__icono,
+.info--konohiki .kh__recurso.es-foco .kh__icono { scale: 1.08; border-color: var(--acento-calido); }
+.info--konohiki .kh__recurso.es-activo .kh__icono { border-color: var(--acento-calido); box-shadow: 0 0 0 3px var(--acento-calido), 0 8px 18px -6px rgba(92, 61, 24, .5); }
+.info--konohiki .kh__recurso:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 8px; }
+.info--konohiki.kh--foco .kh__recurso:not(.es-foco):not(.es-activo) { opacity: .45; }
+
+/* pinturas de los iconos */
+.info--konohiki .kh-i-sol { fill: var(--isla-oahu); }
+.info--konohiki .kh-i-monte2 { fill: var(--relieve-3); }
+.info--konohiki .kh-i-monte { fill: var(--relieve-5); }
+.info--konohiki .kh-i-suelo { fill: var(--tierra-roja); }
+.info--konohiki .kh-i-gota { fill: var(--oceano); }
+.info--konohiki .kh-i-brillo { fill: none; stroke: var(--espuma); stroke-width: 2; stroke-linecap: round; }
+.info--konohiki .kh-i-ola { fill: none; stroke: var(--laguna); stroke-width: 2.4; stroke-linecap: round; }
+.info--konohiki .kh-i-z1 { fill: var(--lava-4); }
+.info--konohiki .kh-i-z2 { fill: var(--isla-oahu-d); }
+.info--konohiki .kh-i-z3 { fill: var(--relieve-2); }
+.info--konohiki .kh-i-z4 { fill: var(--verde-wao); }
+.info--konohiki .kh-i-linde { fill: none; stroke: var(--espuma); stroke-width: 2; }
+.info--konohiki .kh-i-terreno { fill: var(--isla-kahoolawe-d); }
+.info--konohiki .kh-i-mira { fill: none; stroke: var(--alerta); stroke-width: 2.2; stroke-linecap: round; }
+
+/* --- las cintas --------------------------------------------------------------- */
+.info--konohiki .kh__cinta {
+  fill: none;
+  stroke-linecap: butt;
+  mix-blend-mode: multiply;
+  transition: stroke var(--dur-lenta) var(--curva), opacity var(--dur-media) var(--curva);
+}
+.info--konohiki .kh__cinta--p3 { stroke: var(--acento-calido); opacity: .88; }
+.info--konohiki .kh__cinta--p2 { stroke: var(--acento); opacity: .72; }
+.info--konohiki .kh__cinta--p1 { stroke: var(--acento); opacity: .42; }
+.info--konohiki .kh__cinta--p0 { stroke: var(--isla-kahoolawe); opacity: .4; }
+.info--konohiki.kh--supuesto .kh__cinta { stroke: var(--acento); opacity: .5; }
+.info--konohiki.kh--foco .kh__cinta { opacity: .1; }
+.info--konohiki.kh--foco .kh__cinta.es-foco { opacity: 1; }
+.info--konohiki .kh__golpe {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 11;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.info--konohiki .kh__fantasma {
+  fill: none;
+  stroke: var(--isla-kahoolawe);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  opacity: .55;
+  transition: opacity var(--dur-media) var(--curva);
+}
+.info--konohiki .kh--dentro .kh__fantasma,
+.info--konohiki.kh--dentro .kh__fantasma { animation: kh-hormiga 2.6s linear 3; }
+.info--konohiki.kh--foco .kh__fantasma { opacity: .15; }
+.info--konohiki.kh--foco .kh__fantasma.es-foco { opacity: 1; stroke: var(--alerta); stroke-width: 1.6; }
+@keyframes kh-hormiga { to { stroke-dashoffset: -28; } }
+
+/* entrada escalonada de los actores */
+.info--konohiki .kh__fila { opacity: 0; translate: -8px 0; }
+.info--konohiki.kh--dentro .kh__fila {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity .45s var(--curva) calc(var(--i) * 28ms), translate .45s var(--curva) calc(var(--i) * 28ms);
+}
+.info--konohiki .kh__recurso { opacity: 0; scale: .8; }
+.info--konohiki.kh--dentro .kh__recurso {
+  opacity: 1;
+  scale: 1;
+  transition: opacity .5s var(--curva) calc(240ms + var(--i) * 80ms), scale .5s cubic-bezier(.34, 1.56, .64, 1) calc(240ms + var(--i) * 80ms);
+}
+
+/* --- la ficha -------------------------------------------------------------- */
+.info--konohiki .kh__ficha {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px 14px 10px;
+  border-radius: var(--r-m);
+  background: var(--espuma);
+  border: 1px solid var(--borde);
+  box-shadow: var(--sombra-m);
+  overflow: hidden;
+  position: relative;
+}
+.info--konohiki .kh__ficha::before {
+  /* pestana de carpeta de archivo */
+  content: "";
+  position: absolute;
+  top: 0; left: 14px;
+  width: 56px; height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: var(--acento-calido);
+}
+.info--konohiki .kh__cuerpo {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lava-4) transparent;
+}
+.info--konohiki .kh__cuerpo--entra > * { animation: kh-entra .42s cubic-bezier(.22, 1, .36, 1); }
+@keyframes kh-entra { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+
+.info--konohiki .kh__kicker {
+  margin: 0 0 3px;
+  font-family: var(--fuente-dato);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--isla-lanai-t);
+}
+.info--konohiki .kh__frase {
+  margin: 0 0 8px;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.05rem, .8rem + .6vw, 1.35rem);
+  line-height: 1.2;
+  color: var(--tinta);
+}
+.info--konohiki .kh__pregunta {
+  margin: 0 0 10px;
+  padding-left: 10px;
+  border-left: 2px solid var(--acento-calido);
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--tinta-suave);
+}
+.info--konohiki .kh__pista {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: var(--tinta-suave);
+}
+.info--konohiki .kh__dedo {
+  flex: none;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--acento-calido);
+  box-shadow: 0 0 0 0 rgba(174, 106, 12, .5);
+  animation: kh-latido 1.8s ease-out 4;
+}
+@keyframes kh-latido { to { box-shadow: 0 0 0 9px rgba(174, 106, 12, 0); } }
+.info--konohiki .kh__hilos { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.info--konohiki .kh__hilos-tit {
+  width: 100%;
+  font-family: var(--fuente-dato);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+.info--konohiki .kh__hilo {
+  padding: 4px 10px;
+  border: 1px solid var(--acento-calido);
+  border-radius: 999px;
+  background: var(--lava-0);
+  font-family: var(--fuente-texto);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background var(--dur-rapida) var(--curva), color var(--dur-rapida) var(--curva);
+}
+.info--konohiki .kh__hilo:hover,
+.info--konohiki .kh__hilo:focus-visible { background: var(--acento-calido); color: var(--espuma); outline: none; }
+
+.info--konohiki .kh__expediente { position: relative; }
+.info--konohiki .kh__cerrar {
+  position: absolute;
+  top: -4px; right: -4px;
+  width: 24px; height: 24px;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+  background: var(--lava-0);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+.info--konohiki .kh__cerrar:hover { background: var(--tinta); color: var(--espuma); }
+.info--konohiki .kh__nombre-g {
+  margin: 0 26px 3px 0;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.05rem, .85rem + .5vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--tinta);
+}
+.info--konohiki .kh__resumen { margin: 0 0 7px; font-size: 12px; line-height: 1.38; color: var(--tinta-suave); }
+.info--konohiki .kh__resumen--largo { font-size: 12px; color: var(--tinta); }
+
+.info--konohiki .kh__pestanas { display: inline-flex; gap: 3px; }
+.info--konohiki .kh__pest {
+  padding: 3px 9px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--lava-1);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--tinta-suave);
+  cursor: pointer;
+}
+.info--konohiki .kh__pest[aria-selected="true"] { background: var(--acento); color: var(--espuma); border-color: var(--acento); }
+
+.info--konohiki .kh__vinculo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--lava-1);
+  font-size: 11px;
+}
+.info--konohiki .kh__vrec { font-weight: 800; color: var(--tinta); }
+.info--konohiki .kh__vrot { color: var(--tinta-suave); font-style: italic; }
+
+.info--konohiki .kh__celdas { display: grid; gap: 4px; margin: 0 0 6px; }
+.info--konohiki .kh__celda {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+}
+.info--konohiki .kh__celda dt {
+  font-family: var(--fuente-dato);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+.info--konohiki .kh__celda dd { margin: 0; font-size: 11.5px; line-height: 1.32; color: var(--tinta); }
+.info--konohiki .kh__nota {
+  margin: 0 0 6px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--acento-calido);
+  background: rgba(174, 106, 12, .09);
+  font-size: 11.5px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--tinta);
+}
+.info--konohiki .kh__nota--grupo { font-weight: 500; font-style: italic; border-left-color: var(--isla-kahoolawe); background: rgba(117, 116, 108, .1); }
+.info--konohiki .kh__archivo {
+  margin: 0 0 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--tinta-suave);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.info--konohiki .kh__archivo b { color: var(--tinta); }
+.info--konohiki .kh__conf { margin: 3px 0 0; font-size: 10px; color: var(--tinta-tenue); }
+
+.info--konohiki .kh__rcab { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.info--konohiki .kh__icono--g { width: 44px; height: 44px; flex: none; }
+.info--konohiki .kh__quienes { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.info--konohiki .kh__quien {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  font-size: 11.5px;
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+}
+.info--konohiki .kh__quien:hover { background: var(--lava-1); border-color: var(--borde); }
+.info--konohiki .kh__quien--vacio { color: var(--isla-kahoolawe-t); font-style: italic; }
+
+.info--konohiki .kh__estampa {
+  display: inline-block;
+  margin: 2px 0 8px;
+  padding: 3px 10px;
+  border: 2px solid var(--alerta);
+  border-radius: 4px;
+  rotate: -3deg;
+  font-family: var(--fuente-dato);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--alerta);
+}
+
+/* --- leyenda obligatoria ---------------------------------------------------- */
+.info--konohiki .kh__leyenda {
+  padding-top: 7px;
+  border-top: 1px dashed var(--borde);
+}
+.info--konohiki .kh__ley-titulo {
+  margin: 0 0 3px;
+  font-family: var(--fuente-dato);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+.info--konohiki .kh__escala {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px 8px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--tinta-suave);
+}
+.info--konohiki .kh__escala li { display: flex; align-items: center; gap: 5px; }
+.info--konohiki .kh__escala svg { width: 26px; height: 9px; flex: none; }
+.info--konohiki .kh__muestra { stroke: var(--acento); }
+.info--konohiki .kh__muestra--p3 { stroke: var(--acento-calido); }
+.info--konohiki .kh__muestra--p1 { opacity: .5; }
+.info--konohiki .kh__muestra--p0 { stroke: var(--isla-kahoolawe); stroke-dasharray: 2 3; }
+.info--konohiki .kh__ley-texto { margin: 0; font-size: 10px; line-height: 1.32; color: var(--tinta-suave); }
+
+/* --- tamanos pequenos ------------------------------------------------------- */
+@media (max-height: 800px) {
+  .info--konohiki .info__lema { font-size: 12px; }
+  .info--konohiki .kh__actor { font-size: 10.5px; }
+  .info--konohiki .kh__celda dd { font-size: 11px; }
+  .info--konohiki .kh__archivo { -webkit-line-clamp: 2; }
+}
+
+@media (max-width: 900px) {
+  .info--konohiki .kh { grid-template-columns: 1fr; grid-template-rows: minmax(360px, 1fr) auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info--konohiki .kh__fila,
+  .info--konohiki .kh__recurso { opacity: 1; translate: none; scale: none; transition: none; }
+  .info--konohiki .kh__fantasma,
+  .info--konohiki .kh__dedo,
+  .info--konohiki .kh__cuerpo--entra > * { animation: none; }
+}
+
+/* --- quien sale de verdad (estado de lectura) ------------------------------ */
+.info--konohiki .kh__salen { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 9px; }
+.info--konohiki .kh__salen .kh__hilos-tit { margin-bottom: 1px; }
+.info--konohiki .kh__sale {
+  padding: 3px 8px 3px 7px;
+  border: 0;
+  border-left: 3px solid var(--acento);
+  border-radius: 3px 999px 999px 3px;
+  background: var(--lava-1);
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background var(--dur-rapida) var(--curva), color var(--dur-rapida) var(--curva);
+}
+.info--konohiki .kh__sale--interno { border-left-color: var(--acento-calido); }
+.info--konohiki .kh__sale--capital { border-left-color: var(--isla-lanai); }
+.info--konohiki .kh__sale--otros { border-left-color: var(--isla-molokai); }
+.info--konohiki .kh__sale:hover,
+.info--konohiki .kh__sale:focus-visible { background: var(--tinta); color: var(--espuma); outline: none; }
+
+/* los que deciden (peso 3) se marcan en negrita cuando se leen los expedientes */
+.info--konohiki .kh__actor--decide .kh__nombre { transition: font-weight var(--dur-media) var(--curva); }
+.info--konohiki:not(.kh--supuesto) .kh__actor--decide .kh__nombre { font-weight: 700; }
+.info--konohiki.kh--supuesto .kh__actor[data-actor="estado"] .kh__nombre { font-weight: 700; }
+.info--konohiki .kh__grupo { letter-spacing: .06em; }
+
+@media (max-height: 800px) {
+  .info--konohiki .kh__frase { font-size: 1.02rem; margin-bottom: 6px; }
+  .info--konohiki .kh__sale { font-size: 10.5px; padding: 2px 7px 2px 6px; }
+  .info--konohiki .kh__escala { font-size: 9.5px; }
+  .info--konohiki .kh__ley-texto { font-size: 9.5px; }
+}
+
+/* la pregunta de relevo solo cabe en pantallas altas; en bajas se recoge todo */
+@media (max-height: 860px) {
+  .info--konohiki .kh__pregunta { display: none; }
+}
+@media (max-height: 800px) {
+  .info--konohiki .kh__pista { display: none; }
+  .info--konohiki .kh__hilo { font-size: 10.5px; padding: 3px 8px; }
+  .info--konohiki .kh__salen { margin-bottom: 7px; }
+}
+
+/* pantallas altas: la ficha respira con letra mayor en vez de dejar hueco */
+@media (min-height: 861px) {
+  .info--konohiki .kh__frase { font-size: 1.5rem; margin-bottom: 14px; }
+  .info--konohiki .kh__salen { gap: 6px; margin-bottom: 14px; }
+  .info--konohiki .kh__sale { font-size: 12.5px; padding: 5px 11px 5px 9px; }
+  .info--konohiki .kh__pregunta { font-size: 15.5px; margin-bottom: 14px; }
+  .info--konohiki .kh__pista { font-size: 12.5px; margin-bottom: 12px; }
+  .info--konohiki .kh__hilo { font-size: 12.5px; padding: 6px 13px; }
+  .info--konohiki .kh__hilos { gap: 7px; }
+  .info--konohiki .kh__hilos-tit { font-size: 10px; }
+  .info--konohiki .kh__escala,
+  .info--konohiki .kh__ley-texto { font-size: 11px; }
+  .info--konohiki .kh__actor { font-size: 12px; }
+  .info--konohiki .kh__celda dd,
+  .info--konohiki .kh__resumen { font-size: 12.5px; }
+  .info--konohiki .kh__archivo { font-size: 11.5px; -webkit-line-clamp: 6; }
+}
+
+/* el expediente: dos lineas recogidas, se abre al pulsar */
+.info--konohiki button.kh__archivo {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px dashed var(--borde);
+  border-radius: 6px;
+  background: var(--lava-0);
+  font-family: var(--fuente-texto);
+  text-align: left;
+  cursor: pointer;
+  -webkit-line-clamp: 3;
+}
+.info--konohiki button.kh__archivo:hover { border-color: var(--acento-calido); }
+.info--konohiki button.kh__archivo[aria-expanded="true"] { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.info--konohiki .kh__celda dd {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.info--konohiki .kh__resumen:not(.kh__resumen--largo) {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-height: 800px) { .info--konohiki button.kh__archivo { -webkit-line-clamp: 2; } .info--konohiki .kh__celda dd { -webkit-line-clamp: 2; } }
+@media (min-height: 861px) { .info--konohiki button.kh__archivo { -webkit-line-clamp: 5; } }
+.info--konohiki .kh__quienes { grid-template-columns: 1fr 1fr; gap: 2px 6px; }
+.info--konohiki .kh__quien { padding: 3px 4px; gap: 5px; font-size: 11px; line-height: 1.15; }
+.info--konohiki .kh__quien .kh__peso i { width: 6px; height: 6px; }
+@media (max-height: 800px) {
+  .info--konohiki .kh__icono--g { width: 34px; height: 34px; }
+  .info--konohiki .kh__rcab { margin-bottom: 3px; }
+  .info--konohiki .kh__quien { padding: 2px 4px; }
+}
+.info--konohiki .kh__cuerpo { overflow-x: hidden; }
+.info--konohiki .kh__celda { grid-template-columns: 64px minmax(0, 1fr); }
+.info--konohiki .kh__celda dt { font-size: 8.5px; letter-spacing: .04em; line-height: 1.2; }
+
+/* el texto del expediente se recorta en su propio span (el boton no recorta) */
+.info--konohiki button.kh__archivo { display: block; overflow: visible; -webkit-line-clamp: unset; margin: 0; }
+.info--konohiki .kh__archivo-txt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.info--konohiki button.kh__archivo[aria-expanded="true"] .kh__archivo-txt { -webkit-line-clamp: unset; display: block; }
+@media (max-height: 800px) { .info--konohiki .kh__archivo-txt { -webkit-line-clamp: 2; } }
+@media (min-height: 861px) { .info--konohiki .kh__archivo-txt { -webkit-line-clamp: 5; } }
+
+.info--konohiki .kh__pest { white-space: nowrap; padding: 2px 8px; font-size: 10px; }
+.info--konohiki .kh__vinculo { flex-wrap: wrap; row-gap: 3px; }
+
+/* quien tiene el recurso: fichas que fluyen, no una tabla */
+.info--konohiki .kh__quienes { display: flex; flex-wrap: wrap; gap: 3px; }
+.info--konohiki .kh__quienes li { display: contents; }
+.info--konohiki .kh__quien {
+  width: auto;
+  white-space: nowrap;
+  padding: 2px 8px 2px 6px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--lava-0);
+}
+.info--konohiki .kh__expediente .kh__kicker { padding-right: 30px; }
+.info--konohiki .kh__pista { align-items: flex-start; }
+.info--konohiki .kh__dedo { margin-top: .3em; }
+@media (max-height: 800px) { .info--konohiki .kh__grupo { font-size: 8px; letter-spacing: .03em; } }
+
+/* revision dic-2026: la lectura reparte su aire en vez de dejar un hueco
+   bajo los hilos (sobre todo en "lo que se supone", que tiene una sola ficha) */
+.info--konohiki .kh__lectura {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 7px;
+}
+.info--konohiki .kh__lectura > * { margin-top: 0; margin-bottom: 0; }
+.info--konohiki .kh__titular .kh__frase { margin-bottom: 0; }
+.info--konohiki .kh__expediente--recurso .kh__resumen { -webkit-line-clamp: 3; }

@@ -1,0 +1,375 @@
+@charset "UTF-8";
+/* 22-info-mahele.css · infografia del capitulo 04, Mahele (solo .info--mahele)
+   Una lamina pintada (abanico de ahupuaʻa que se vuelve catastro) y una banda
+   con dos lecturas: la palabra kuleana y la barra de la tenencia. */
+
+.info--mahele { --t: 0; gap: var(--e-2); }
+.info--mahele .info__lema { max-width: 70ch; }
+
+.info--mahele .mh-lienzo {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--e-2);
+}
+
+/* ---- la lamina ----------------------------------------------------------- */
+.info--mahele .mh-lamina {
+  position: relative;
+  min-height: 0;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-l);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--lava-0), var(--lava-1) 60%, var(--lava-2));
+  box-shadow: inset 0 0 0 6px rgba(246, 238, 220, 0.5), var(--sombra-s);
+}
+.info--mahele .mh-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.info--mahele .mh-cumbre { fill: var(--relieve-6); }
+.info--mahele .mh-celda {
+  stroke: var(--tinta);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-opacity: 0;
+  transition: opacity var(--dur-media) var(--curva);
+}
+.info--mahele .mh-nivel path { fill: none; stroke: var(--espuma); stroke-width: 0.8; stroke-opacity: 0.55; stroke-dasharray: 2 5; }
+.info--mahele .mh-lindes line { stroke: var(--isla-maui); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 5 4; }
+.info--mahele .mh-ola { fill: none; stroke: var(--espuma); stroke-width: 1; stroke-opacity: 0.32; }
+.info--mahele .mh-espuma { fill: none; stroke: var(--espuma); stroke-width: 3.2; stroke-opacity: 0.9; stroke-linecap: round; }
+.info--mahele .mh-mar { transition: opacity var(--dur-media) var(--curva); }
+
+.info--mahele .mh-rio { fill: none; stroke: var(--oceano); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.info--mahele .mh-rio-halo { fill: none; stroke: var(--laguna); stroke-width: 6; stroke-opacity: 0.35; stroke-linecap: round; }
+
+.info--mahele .mh-ahu { cursor: help; }
+.info--mahele .mh-ahu path,
+.info--mahele .mh-ahu > circle:not(.mh-ahu-diana) { fill: var(--tinta-suave); }
+.info--mahele .mh-ahu-diana { fill: var(--espuma); fill-opacity: 0.0; stroke: none; }
+.info--mahele .mh-ahu.es-foco .mh-ahu-diana { fill-opacity: 0.85; stroke: var(--isla-maui); stroke-width: 1.5; }
+
+.info--mahele .mh-rot {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: 21px;
+  fill: var(--tinta);
+  paint-order: stroke;
+  stroke: var(--espuma);
+  stroke-width: 3px;
+  stroke-opacity: 0.7;
+  pointer-events: none;
+}
+.info--mahele .mh-rot--3 { fill: var(--espuma); stroke: var(--oceano-profundo); stroke-opacity: 0.6; }
+.info--mahele .mh-eje line,
+.info--mahele .mh-eje path { fill: none; stroke: var(--tinta-tenue); stroke-width: 1.2; }
+.info--mahele .mh-eje text { font-family: var(--fuente-texto); font-size: 13px; letter-spacing: 0.08em; fill: var(--tinta-tenue); }
+
+/* foco: lo que no se senala se aparta */
+.info--mahele .mh-z { cursor: help; }
+.info--mahele .mh-svg--foco .mh-celda:not(.es-foco),
+.info--mahele .mh-svg--foco .mh-mar:has(.mh-z:not(.es-foco)) { opacity: 0.42; }
+.info--mahele .mh-svg--foco .mh-rio:not(.es-foco) { opacity: 0.5; }
+.info--mahele .mh-rio.es-foco { stroke-width: 3.6; }
+.info--mahele .mh-rio-halo.es-foco { stroke-opacity: 0.8; stroke-width: 9; }
+
+/* ---- capas HTML ---------------------------------------------------------- */
+.info--mahele .mh-ficha {
+  position: absolute;
+  top: var(--e-3);
+  left: var(--e-3);
+  max-width: min(31%, 270px);
+  padding: 7px 11px 8px;
+  background: var(--vidrio);
+  border: 1px solid var(--borde);
+  border-left: 3px solid var(--isla-maui);
+  border-radius: var(--r-m);
+  box-shadow: var(--sombra-s);
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+.info--mahele .mh-ficha--nueva { animation: mh-ficha 360ms var(--curva); }
+@keyframes mh-ficha { from { opacity: 0.2; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+.info--mahele .mh-ficha__t {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.05rem, 0.8rem + 0.6vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--isla-maui-t);
+}
+.info--mahele .mh-ficha__g { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: var(--tinta); }
+
+.info--mahele .mh-sello {
+  position: absolute;
+  top: var(--e-2);
+  right: 46px;
+  display: grid;
+  justify-items: end;
+  opacity: 0;
+  pointer-events: none;
+}
+.info--mahele .mh-sello__anio {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.2rem, 1.4rem + 2.4vw, 3.6rem);
+  font-weight: 600;
+  line-height: 0.95;
+  color: var(--isla-maui-t);
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 2px 0 rgba(246, 238, 220, 0.9);
+}
+.info--mahele .mh-sello__rot {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+.info--mahele .mh-ficha__invita {
+  margin: 5px 0 0;
+  padding-top: 4px;
+  border-top: 1px dashed var(--borde);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--acento);
+}
+.info--mahele .mh-ficha__invita::before { content: '\2192\00a0'; }
+
+/* el tirador, en una pildora de vidrio sobre el mar */
+.info--mahele .mh-tirador {
+  position: absolute;
+  left: 50%;
+  bottom: var(--e-2);
+  translate: -50% 0;
+  width: min(78%, 560px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--e-3);
+  padding: 4px 16px 3px;
+  background: var(--vidrio);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  box-shadow: var(--sombra-m);
+  backdrop-filter: blur(4px);
+}
+.info--mahele .mh-tirador__ext {
+  font-family: var(--fuente-titulo);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--tinta);
+  white-space: nowrap;
+}
+.info--mahele .mh-tirador__ext--b {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--isla-maui-t);
+}
+.info--mahele .mh-tirador__pista {
+  grid-column: 1 / -1;
+  justify-self: center;
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--tinta-tenue);
+  margin-top: -3px;
+}
+.info--mahele .mh-rango {
+  --v: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+}
+.info--mahele .mh-rango:active { cursor: grabbing; }
+.info--mahele .mh-rango:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+.info--mahele .mh-rango::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, var(--verde-wao), var(--tierra-roja), var(--isla-maui)) 0 0 / var(--v) 100% no-repeat,
+    var(--lava-3);
+}
+.info--mahele .mh-rango::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--isla-maui);
+  border: 3px solid var(--espuma);
+  box-shadow: 0 0 0 1px var(--isla-maui-t), var(--sombra-s);
+}
+.info--mahele:not(.mh--1848) .mh-rango::-webkit-slider-thumb { animation: mh-latido 2.4s var(--curva) infinite; }
+@keyframes mh-latido {
+  0%, 100% { box-shadow: 0 0 0 1px var(--isla-maui-t), 0 0 0 0 rgba(201, 85, 141, 0.45); }
+  50% { box-shadow: 0 0 0 1px var(--isla-maui-t), 0 0 0 7px rgba(201, 85, 141, 0); }
+}
+.info--mahele .mh-rango::-moz-range-track { height: 4px; border-radius: 4px; background: var(--lava-3); }
+.info--mahele .mh-rango::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--isla-maui); }
+.info--mahele .mh-rango::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--isla-maui); border: 3px solid var(--espuma);
+}
+
+/* ---- la banda: dos lecturas --------------------------------------------- */
+.info--mahele .mh-banda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--e-2);
+}
+.info--mahele .mh-k,
+.info--mahele .mh-b {
+  min-width: 0;
+  padding: 8px 12px 9px;
+  background: var(--lava-1);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-m);
+}
+.info--mahele .mh-eti {
+  margin: 0 0 3px;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+/* kuleana */
+.info--mahele .mh-k { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--e-3); align-items: start; }
+.info--mahele .mh-k .mh-eti { grid-column: 1 / -1; }
+.info--mahele .mh-k__palabra {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.5rem, 1.05rem + 1.1vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--tinta);
+}
+.info--mahele .mh-k__palabra small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--fuente-texto);
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--tinta-tenue);
+}
+.info--mahele .mh-k__lista {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--tinta);
+}
+.info--mahele .mh-k__w { display: inline-block; margin-right: 0.5em; transition: color var(--dur-media), opacity var(--dur-media); }
+.info--mahele .mh-k__w--deber {
+  color: var(--acento);
+  font-weight: 600;
+  opacity: calc(1 - var(--t) * 0.5);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--tinta) calc(var(--t) * 90%), transparent);
+  text-decoration-thickness: 1.5px;
+}
+.info--mahele .mh-k__w--prop { color: color-mix(in oklab, var(--tinta) calc(100% - var(--t) * 100%), var(--isla-maui-t)); font-weight: calc(400 + var(--t) * 300); }
+.info--mahele .mh-k__remate {
+  grid-column: 1 / -1;
+  position: relative;
+  margin: 5px 0 0;
+  min-height: 1.4em;
+  font-family: var(--fuente-titulo);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--tinta);
+}
+.info--mahele .mh-k__antes,
+.info--mahele .mh-k__despues { display: block; transition: opacity var(--dur-media) var(--curva); }
+.info--mahele .mh-k__despues { position: absolute; inset: 0; opacity: 0; color: var(--isla-maui-t); }
+.info--mahele.mh--1848 .mh-k__antes { opacity: 0; }
+.info--mahele.mh--1848 .mh-k__despues { opacity: 1; }
+
+/* la barra */
+.info--mahele .mh-b__barra {
+  display: flex;
+  height: 30px;
+  gap: 3px;
+  margin-top: 2px;
+}
+.info--mahele .mh-b__tramo {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  overflow: hidden;
+  transition: translate var(--dur-rapida) var(--curva), box-shadow var(--dur-rapida), filter var(--dur-media);
+}
+.info--mahele .mh-b__tramo--estado { background: var(--acento-calido); }
+.info--mahele .mh-b__tramo--grandes { background: var(--isla-maui); }
+.info--mahele .mh-b__tramo--resto { background: var(--isla-molokai); }
+.info--mahele .mh-b__sub {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: repeating-linear-gradient(135deg, var(--isla-maui-t) 0 5px, var(--isla-maui) 5px 8px);
+  border-right: 2px solid var(--espuma);
+}
+.info--mahele .mh-b__pct {
+  position: relative;
+  z-index: 1;
+  font-family: var(--fuente-dato);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--espuma);
+  text-shadow: 0 1px 2px rgba(30, 21, 12, 0.45);
+}
+.info--mahele .mh-b__tramo--grandes .mh-b__pct { margin-left: 30%; }
+.info--mahele .mh-b__tramo--resto .mh-b__pct { font-size: 11px; }
+.info--mahele .mh-b--activa .mh-b__tramo:not(.es-activo) { filter: saturate(0.25) opacity(0.55); }
+.info--mahele .mh-b__tramo.es-activo { translate: 0 -2px; box-shadow: 0 4px 10px -3px rgba(92, 61, 24, 0.5); }
+.info--mahele .mh-b__tramo:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+.info--mahele .mh-b__llave { display: flex; gap: 3px; margin-top: 3px; }
+.info--mahele .mh-b__ll {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-top: 3px;
+  border-top: 1.5px solid var(--tinta-tenue);
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--tinta);
+}
+.info--mahele .mh-b__ll--estado { border-color: var(--acento-calido); }
+.info--mahele .mh-b__ll--grandes { border-color: var(--isla-maui); }
+.info--mahele .mh-b__ll b { display: block; font-weight: 600; }
+.info--mahele .mh-b__ll i { font-style: normal; color: var(--isla-maui-t); }
+.info--mahele .mh-b__nota {
+  margin: 4px 0 0;
+  min-height: 2.6em;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--tinta-suave);
+}
+.info--mahele .mh-b--activa .mh-b__nota { color: var(--tinta); }
+
+/* ---- ventanas bajas: se aprieta la banda --------------------------------- */
+@media (max-height: 800px) {
+  .info--mahele .mh-k__lista { font-size: 11px; line-height: 1.32; }
+  .info--mahele .mh-b__barra { height: 26px; }
+  .info--mahele .mh-ficha__g { font-size: 11.5px; }
+}
+
+@media (max-width: 900px) {
+  .info--mahele .mh-lamina { min-height: 300px; }
+  .info--mahele .mh-banda { grid-template-columns: 1fr; }
+  .info--mahele .mh-ficha { max-width: 60%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info--mahele .mh-rango::-webkit-slider-thumb { animation: none; }
+  .info--mahele .mh-ficha--nueva { animation: none; }
+}

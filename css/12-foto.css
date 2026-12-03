@@ -1,0 +1,250 @@
+@charset "UTF-8";
+/* =============================================================================
+   12-foto.css  ·  las imagenes reales, con tratamiento propio
+   -----------------------------------------------------------------------------
+   Una foto pegada tal cual no da identidad: da aspecto de banco de imagenes.
+   Lo que da identidad es el TRATAMIENTO, y aqui son cuatro capas sobre la
+   misma imagen:
+
+     1. revelado   · la imagen entra barrida, no aparece de golpe
+     2. deriva     · un Ken Burns muy lento; la lamina nunca esta quieta
+     3. tinte      · una capa del color de la isla en mezcla, que mete cada
+                     imagen en la paleta del visor en vez de dejarla suelta
+     4. grano      · la trama de kapa encima, que la cose al resto
+
+   Y debajo, el credito. No es un adorno legal: en un trabajo academico la
+   procedencia de la imagen es parte del aparato de fuentes.
+   ========================================================================== */
+
+.foto {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  border-radius: var(--r-l);
+  overflow: hidden;
+  /* La noche vive DENTRO de la foto, pase lo que pase con el tema: el texto
+     sobre imagen necesita oscuridad debajo. Por eso --noche y no --lava-0. */
+  background: var(--noche);
+  box-shadow: 0 26px 54px -30px rgba(92, 61, 24, .55);
+  isolation: isolate;
+}
+
+.foto__marco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+/* La imagen va en blanco y negro calido y la recolorea la capa de tinte: asi
+   doce fotos de doce origenes distintos acaban pareciendo una misma serie. */
+.foto__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--enfoque, 50% 42%);
+  filter: grayscale(.45) sepia(.18) contrast(1.1) brightness(.92);
+  transform-origin: var(--enfoque, 50% 42%);
+  clip-path: inset(0 100% 0 0);
+}
+
+/* 1 · REVELADO. La imagen se descubre de izquierda a derecha cuando su
+   diapositiva sale a escena. */
+.dib--visible .foto__img,
+.foto--visible .foto__img {
+  animation:
+    revelar 1.5s cubic-bezier(.22, 1, .36, 1) forwards,
+    deriva-foto 34s ease-in-out 1.5s infinite alternate;
+}
+
+@keyframes revelar {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+/* 2 · DERIVA. Un Ken Burns de medio minuto: se nota que respira, no que se
+   mueve. */
+@keyframes deriva-foto {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(1.13) translate3d(-1.5%, -1.5%, 0); }
+}
+
+/* 3 · TINTE. El color de la isla de la seccion, en mezcla, mas una sombra
+   desde abajo para que el texto se pueda leer encima. */
+.foto__tinte {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--isla, var(--acento));
+  mix-blend-mode: color;
+  /* Un numero: subirlo une mas las imagenes entre si, bajarlo deja ver mas
+     del color original. .28 conserva el coloreado a mano de la plancha. */
+  opacity: .28;
+}
+
+.foto__velo {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, var(--noche) 0%, rgba(27, 18, 10, .35) 34%, transparent 62%),
+    radial-gradient(80% 70% at 50% 40%, transparent 50%, rgba(27, 18, 10, .6) 100%);
+}
+
+/* 4 · GRANO de kapa, muy tenue, el mismo que lleva el resto del visor. */
+.foto__grano {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background-color: var(--espuma);
+  -webkit-mask-image: var(--kapa-rejilla);
+  mask-image: var(--kapa-rejilla);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  opacity: .05;
+}
+
+/* --- El texto sobre la imagen --------------------------------------------- */
+
+.foto__texto {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: clamp(var(--e-4), 4vw, var(--e-6));
+  display: grid;
+  gap: var(--e-2);
+}
+
+.foto__frase {
+  margin: 0;
+  font-family: var(--fuente-mano);
+  font-size: clamp(1.7rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--crema-foto);
+  max-width: 24ch;
+  text-shadow: 0 2px 18px rgba(27, 18, 10, .85);
+}
+
+.foto__nota {
+  margin: 0;
+  max-width: 48ch;
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--crema-foto);
+  opacity: .78;
+}
+
+/* El credito, siempre visible y siempre pequeno. */
+.foto__credito {
+  position: absolute;
+  z-index: 5;
+  top: var(--e-3);
+  right: var(--e-3);
+  max-width: 18rem;
+  padding: .3em .7em;
+  border-radius: var(--r-s);
+  background: var(--noche-velo);
+  backdrop-filter: blur(6px);
+  font-size: .66rem;
+  line-height: 1.35;
+  letter-spacing: .03em;
+  color: var(--lava-3);
+  text-align: right;
+}
+
+.foto__credito a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+
+/* --- Sin movimiento / impresion -------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .foto__img,
+  .dib--visible .foto__img,
+  .foto--visible .foto__img {
+    animation: none !important;
+    clip-path: none !important;
+    transform: none !important;
+  }
+}
+
+@media print {
+  .foto { box-shadow: none; border: 1px solid #999; }
+  .foto__img { filter: grayscale(1) contrast(1.1); clip-path: none !important; animation: none !important; }
+  .foto__tinte, .foto__grano { display: none; }
+  .foto__frase { color: #000; text-shadow: none; }
+  .foto__velo { background: none; }
+  .foto__texto { position: static; padding: 4mm 0 0; }
+  .foto__credito { position: static; background: none; color: #444; text-align: left; max-width: none; }
+}
+
+/* =============================================================================
+   ENCUADRES QUE NO ADMITEN RECORTE
+   -----------------------------------------------------------------------------
+   El marco por defecto es apaisado y la imagen lo rellena, que es lo que hace
+   que una foto se vea a sangre. Pero un retrato vertical o un mapa pierden con
+   eso lo unico que importaban: la corona sobre el respaldo, o el bloque
+   impreso que explica los colores de la hoja de 1897.
+
+   Esas llevan `encaje: 'contain'` y su propia relacion, y ademas `quieta`, que
+   apaga el zoom lento: en un documento, un Ken Burns recorta y maquilla.
+   ========================================================================== */
+
+.foto__marco { aspect-ratio: var(--relacion, 16 / 10); }
+
+.foto__img {
+  object-fit: var(--encaje, cover);
+  object-position: var(--enfoque, 50% 42%);
+  transform-origin: var(--enfoque, 50% 42%);
+}
+
+/* Un documento se ve entero y quieto. Solo conserva el revelado barrido. */
+.foto--quieta .foto__img,
+.foto--quieta.foto--visible .foto__img,
+.foto--quieta .dib--visible .foto__img {
+  animation: revelar 1.5s cubic-bezier(.22, 1, .36, 1) forwards !important;
+}
+
+/* Y con menos tinte: en un mapa el color ES informacion (amarillo las tierras
+   de la Corona, verde las del Gobierno), asi que tenirlo seria borrar el dato. */
+.foto--quieta .foto__tinte { opacity: .1; }
+.foto--quieta .foto__img { filter: contrast(1.05) brightness(.96); }
+
+/* =============================================================================
+   LA FOTO LLENA SU DIAPOSITIVA
+   -----------------------------------------------------------------------------
+   En un pase a pantalla completa el marco no debe decidir su alto por la
+   relacion de la imagen: si lo hace, un retrato vertical mide mas que la
+   pantalla y solo se ve su franja de arriba. Aqui manda la diapositiva, y es
+   object-fit quien decide como entra la imagen: `cover` la recorta a sangre,
+   `contain` la ensena entera con aire a los lados.
+   ========================================================================== */
+
+/* El marco mantiene su relacion propia, que es lo unico que le da una altura
+   definida: intentar estirarlo al alto de la diapositiva con height:100% lo
+   dejaba en cero, porque dentro de una rejilla centrada ese 100% resuelve
+   contra una altura automatica.
+   El tope de altura es lo que impide que un retrato vertical se salga de la
+   pantalla y solo se vea su franja de arriba. */
+.diapo--foto .diapo__centro {
+  max-width: 76rem;
+  overflow: hidden;
+}
+
+.diapo--foto .foto__marco {
+  max-height: 74vh;
+}
+
+.diapo--foto .foto { border-radius: var(--r-m); }
+
+/* Fuera del pase (al imprimir, o si se vuelve a la columna) el marco recupera
+   su relacion propia. */
+@media print {
+  .diapo--foto .foto__marco { height: auto; aspect-ratio: var(--relacion, 16 / 10); }
+}

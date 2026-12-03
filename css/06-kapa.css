@@ -1,0 +1,178 @@
+@charset "UTF-8";
+/* =============================================================================
+   06-kapa.css  ·  los motivos
+   -----------------------------------------------------------------------------
+   El kapa es la tela de corteza hawaiana, y sus dibujos se imprimian con ʻohe
+   kāpala, sellos tallados en bambu. Son motivos GEOMETRICOS: dientes (niho),
+   galones, rayas y rejillas. Eso es lo que se usa aqui.
+
+   Lo que NO se usa, y conviene dejarlo escrito para que nadie lo anada luego:
+   tiki, hula de postal, hibiscos, flores decorativas, antorchas, tipografias
+   "de isla", ni nada con carga sagrada o funeraria. Un motivo de kapa es
+   artesania geometrica y se puede citar; un simbolo sagrado no es un adorno.
+
+   TECNICA: los dibujos van como mask-image, no como background-image. Asi el
+   motivo toma el color de la isla de cada seccion (--isla) en vez de llevar un
+   color quemado dentro del SVG, y el sistema de color sigue viviendo entero en
+   00-tokens.css.
+   ========================================================================== */
+
+:root {
+  /* Niho — "dientes". Triangulos MACIZOS sobre su linea base: en relleno se
+     leen como dientes; en trazo fino se leian como un garabato de sierra. */
+  --kapa-niho: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='16' viewBox='0 0 34 16'><path d='M0 14.2h34' stroke='black' stroke-width='1.6'/><path d='M0 13 L8.5 3 L17 13 Z M17 13 L25.5 3 L34 13 Z' fill='black'/></svg>");
+
+  /* Galon encadenado, el motivo de banda mas comun. Trazo grueso. */
+  --kapa-galon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='12' viewBox='0 0 28 12'><path d='M0 9 L7 3 L14 9 L21 3 L28 9' fill='none' stroke='black' stroke-width='2.1' stroke-linejoin='miter' stroke-linecap='square'/></svg>");
+
+  /* Rejilla fina, para texturas muy tenues de fondo. */
+  --kapa-rejilla: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M0 0h12M0 6h12M0 0v12M6 0v12' stroke='black' stroke-width='0.6'/></svg>");
+}
+
+/* --- La cinta ------------------------------------------------------------- */
+
+.kapa {
+  display: block;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask-image: var(--kapa-niho);
+  mask-image: var(--kapa-niho);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: auto 16px;
+  mask-size: auto 16px;
+  opacity: 0.75;
+}
+
+.kapa--galon {
+  height: 12px;
+  -webkit-mask-image: var(--kapa-galon);
+  mask-image: var(--kapa-galon);
+  -webkit-mask-size: auto 12px;
+  mask-size: auto 12px;
+}
+
+/* --- Bajo la cabecera de seccion ------------------------------------------
+   Sustituye a la raya de 1 px: la seccion queda "cosida" con el color de su
+   isla, y el lector aprende el codigo cromatico sin que nadie se lo explique.
+   ------------------------------------------------------------------------- */
+
+.seccion__cabecera {
+  border-bottom: 0;
+  padding-bottom: var(--e-3);
+}
+
+.seccion__cabecera::after {
+  content: "";
+  display: block;
+  margin-top: var(--e-4);
+  height: 16px;
+  background-color: var(--isla);
+  -webkit-mask-image: var(--kapa-niho);
+  mask-image: var(--kapa-niho);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: auto 16px;
+  mask-size: auto 16px;
+  opacity: 0.85;
+}
+
+/* Los dientes apuntan hacia arriba al abrir la seccion y hacia abajo al
+   cerrarla: la banda del cierre es la misma, volteada. */
+.enlaces {
+  border-top: 0;
+  padding-top: var(--e-5);
+  position: relative;
+}
+
+.enlaces::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background-color: var(--isla);
+  -webkit-mask-image: var(--kapa-galon);
+  mask-image: var(--kapa-galon);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: auto 12px;
+  mask-size: auto 12px;
+  opacity: 0.55;
+}
+
+/* --- Portada --------------------------------------------------------------
+   Una sola banda bajo el titulo. Una, no tres: el motivo funciona porque es
+   escaso. ------------------------------------------------------------------ */
+
+.portada__cabeza::after {
+  content: "";
+  display: block;
+  width: min(22rem, 60%);
+  margin: var(--e-4) auto 0;
+  height: 16px;
+  background-color: var(--acento);
+  -webkit-mask-image: var(--kapa-niho);
+  mask-image: var(--kapa-niho);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: auto 16px;
+  mask-size: auto 16px;
+  opacity: 0.7;
+}
+
+/* --- Textura de fondo -----------------------------------------------------
+   Muy por debajo del umbral de lo consciente: da grano de tela a la lava y
+   quita el aspecto de plano digital. Si se nota, esta mal puesta. ---------- */
+
+#lector::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-color: var(--espuma);
+  -webkit-mask-image: var(--kapa-rejilla);
+  mask-image: var(--kapa-rejilla);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  opacity: 0.012;
+}
+
+#recorrido { position: relative; z-index: 1; }
+
+/* --- La ficha de alternativa ----------------------------------------------
+   Lleva su propia banda arriba, porque es el bloque que la rubrica puntua y
+   tiene que leerse como una pieza aparte del resto de la seccion. ---------- */
+
+.ficha { position: relative; }
+
+.ficha::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 12px;
+  background-color: var(--isla);
+  -webkit-mask-image: var(--kapa-galon);
+  mask-image: var(--kapa-galon);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: auto 12px;
+  mask-size: auto 12px;
+  opacity: 0.75;
+}
+
+/* Firefox antiguo y cualquier navegador sin mask-image: el motivo desaparece
+   y queda la raya de siempre. No se pierde ninguna informacion. */
+@supports not ((-webkit-mask-image: none) or (mask-image: none)) {
+  .seccion__cabecera { border-bottom: 1px solid var(--borde); }
+  .enlaces { border-top: 1px solid var(--borde); }
+  .seccion__cabecera::after,
+  .enlaces::before,
+  .ficha::before,
+  .portada__cabeza::after,
+  #lector::before { display: none; }
+}

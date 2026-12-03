@@ -1,0 +1,1046 @@
+@charset "UTF-8";
+/* =============================================================================
+   13-mapa.css  ·  la plancha cartografica (v2)
+   -----------------------------------------------------------------------------
+   Estilo de la portada-mapa que monta js/nucleo/mapa.js: una LAMINA DE ATLAS
+   seria — mar enmarcado, reticula de grados, costas fieles tenidas con el
+   color legal de cada isla, marcadores numerados en el color de su acto, y la
+   ficha fija a la derecha. NADA se anima en reposo: ni olas, ni sol, ni
+   pulsos; los unicos movimientos son transiciones cortas al interactuar.
+   ========================================================================== */
+
+/* --- El contenedor ------------------------------------------------------------ */
+
+#nube.mapa { background: none; }
+#nube.mapa::before, #nube.mapa::after { display: none; }
+
+/* =============================================================================
+   EL MAPA 3D (WebGL propio). El lienzo pinta mar e islas en volumen; encima,
+   una capa HTML lleva las chinchetas y los nombres, proyectados por JS. El
+   fondo CSS asoma por los bordes del disco de mar al orbitar.
+   ========================================================================== */
+
+#nube.mapa3d {
+  background:
+    radial-gradient(130% 100% at 30% 0%, rgba(127, 196, 191, .3) 0%, transparent 52%),
+    linear-gradient(to bottom, var(--oceano) 0%, var(--oceano-profundo) 70%);
+  overflow: hidden;
+}
+
+.mapa3d__lienzo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.mapa--agarrado .mapa3d__lienzo { cursor: grabbing; }
+
+.mapa3d__capa {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;      /* solo los pins reciben, no la capa */
+}
+
+/* --- la chincheta ------------------------------------------------------------ */
+
+.pin3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  padding: 0 0 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+}
+
+.pin3d__cabeza {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--espuma);
+  border: 2.5px solid var(--sello-color, var(--acento));
+  box-shadow: 0 3px 8px rgba(5, 20, 28, .5);
+  transition: border-width var(--dur-rapida) var(--curva);
+}
+
+.pin3d__cabeza b {
+  font-family: var(--fuente-dato);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+
+.pin3d__mastil {
+  width: 2px;
+  height: 11px;
+  background: var(--espuma);
+  opacity: .9;
+}
+
+.pin3d__sombra {
+  width: 16px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(5, 20, 28, .55);
+}
+
+.pin3d__rotulo {
+  margin-top: 3px;
+  font-family: var(--fuente-texto);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--espuma);
+  text-shadow: 0 1px 3px rgba(5, 20, 28, .9), 0 0 6px rgba(5, 20, 28, .7);
+  white-space: nowrap;
+}
+
+/* leido: cabeza rellena de su acto, con marca */
+.pin3d__visto { display: none; }
+.pin3d--visto .pin3d__cabeza { background: var(--sello-color, var(--acento)); }
+.pin3d--visto .pin3d__cabeza b { color: var(--espuma); }
+.pin3d--visto .pin3d__visto {
+  display: block;
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--espuma);
+  border: 1.5px solid var(--sello-color);
+}
+.pin3d--visto .pin3d__visto::after {
+  content: "";
+  position: absolute;
+  left: 2px; top: 3px;
+  width: 5px; height: 2.5px;
+  border-left: 1.6px solid var(--sello-color);
+  border-bottom: 1.6px solid var(--sello-color);
+  transform: rotate(-45deg);
+}
+
+/* el siguiente capitulo: doble anillo ESTATICO */
+.pin3d--siguiente .pin3d__cabeza {
+  box-shadow: 0 3px 8px rgba(5, 20, 28, .5),
+              0 0 0 3px rgba(253, 248, 234, .35),
+              0 0 0 5px var(--sello-color, var(--acento));
+}
+
+.pin3d:hover .pin3d__cabeza,
+.pin3d:focus-visible .pin3d__cabeza { border-width: 4px; }
+.pin3d:focus-visible .pin3d__cabeza { outline: 2px solid var(--espuma); outline-offset: 1px; }
+
+/* --- formas por acto: II cuadrado, III hexagono --------------------------------- */
+.pin3d[data-forma="cuadro"] .pin3d__cabeza { border-radius: 5px; }
+
+.pin3d[data-forma="hexa"] .pin3d__cabeza {
+  width: 30px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 4px rgba(5, 20, 28, .5));
+}
+.pin3d[data-forma="hexa"] .pin3d__cabeza::before,
+.pin3d[data-forma="hexa"] .pin3d__cabeza::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.pin3d[data-forma="hexa"] .pin3d__cabeza::before { inset: 0; background: var(--sello-color, var(--acento)); }
+.pin3d[data-forma="hexa"] .pin3d__cabeza::after {
+  inset: 2.8px 3.2px;
+  background: var(--espuma);
+  transition: inset var(--dur-rapida) var(--curva);
+}
+.pin3d[data-forma="hexa"] .pin3d__cabeza b,
+.pin3d[data-forma="hexa"] .pin3d__visto { position: relative; z-index: 1; }
+.pin3d[data-forma="hexa"].pin3d--visto .pin3d__visto { position: absolute; }
+.pin3d--visto[data-forma="hexa"] .pin3d__cabeza { background: none; }
+.pin3d--visto[data-forma="hexa"] .pin3d__cabeza::after { background: var(--sello-color, var(--acento)); }
+.pin3d[data-forma="hexa"]:hover .pin3d__cabeza::after,
+.pin3d[data-forma="hexa"]:focus-visible .pin3d__cabeza::after { inset: 4.2px 4.8px; }
+.pin3d--siguiente[data-forma="hexa"] .pin3d__cabeza {
+  filter: drop-shadow(0 3px 4px rgba(5, 20, 28, .5)) drop-shadow(0 0 5px var(--sello-color));
+}
+
+/* --- resaltado por acto: ondas en sus capitulos, el resto se apaga ------------- */
+.pin3d { transition: opacity .7s var(--curva); }   /* el ciclo de actos funde suave */
+.mapa--resalta .pin3d { opacity: .22; }
+.mapa--resalta .pin3d--eco { opacity: 1; z-index: 4500 !important; }   /* el JS pone z-index en linea */
+.mapa--resalta .rotulo3d { opacity: .45; transition: opacity var(--dur-media) var(--curva); }
+
+.pin3d__cabeza { transition: border-width var(--dur-rapida) var(--curva), scale var(--dur-media) var(--curva); }
+.pin3d--eco .pin3d__cabeza { scale: 1.18; }
+
+.pin3d--eco::before,
+.pin3d--eco::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 13.5px;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 2px solid var(--sello-color, var(--acento));
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--sello-color, var(--acento));
+  pointer-events: none;
+  animation: pin3d-onda 2s cubic-bezier(.2, .6, .35, 1) infinite;
+}
+.pin3d--eco::after { animation-delay: 1s; }
+.pin3d--eco[data-forma="cuadro"]::before,
+.pin3d--eco[data-forma="cuadro"]::after { border-radius: 7px; }
+
+@keyframes pin3d-onda {
+  0%   { transform: scale(.9); opacity: .95; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin3d--eco::before { animation: none; transform: scale(1.6); opacity: .7; }
+  .pin3d--eco::after { display: none; }
+}
+
+/* --- LA VENTANA FLOTANTE (dentro del mundo 3D) --------------------------------
+   Anclada a su chincheta con un piquito; se proyecta y escala con la camara,
+   asi que al acercarte con la rueda crece contigo. ----------------------------- */
+
+.ficha3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5000;
+  width: clamp(15rem, 21vw, 19rem);
+  display: grid;
+  background: var(--espuma);
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--sello-color, var(--acento));
+  border-radius: var(--r-s);
+  box-shadow: 0 18px 44px rgba(5, 20, 28, .5);
+  pointer-events: auto;
+  transform-origin: 0% 100%;
+}
+
+.ficha3d[hidden] { display: none; }
+
+.ficha3d--izq { transform-origin: 100% 100%; }
+
+/* el piquito hacia la chincheta */
+.ficha3d::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 16px;
+  border: 10px solid transparent;
+  border-bottom: 0;
+  border-top: 10px solid var(--espuma);
+  filter: drop-shadow(0 2px 1px rgba(5, 20, 28, .25));
+}
+
+.ficha3d--izq::after { left: auto; right: 16px; }
+
+.ficha3d__cerrar {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  z-index: 2;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(27, 18, 10, .55);
+  color: var(--crema-foto);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ficha3d__cerrar:hover { background: rgba(27, 18, 10, .8); }
+
+.ficha3d .mapa-ficha__img { border-radius: 3px 3px 0 0; }
+
+.ficha3d .mapa-ficha__entrar {
+  margin-top: .35rem;
+  text-decoration: none;
+  padding: .45rem .7rem;
+  border-radius: var(--r-s);
+  background: var(--acento);
+  color: var(--espuma);
+  text-align: center;
+}
+
+.ficha3d .mapa-ficha__entrar:hover { color: var(--espuma); filter: brightness(1.08); }
+
+/* --- nombres de isla proyectados ---------------------------------------------- */
+
+.rotulo3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: .05em;
+  color: var(--espuma);
+  opacity: .85;
+  text-shadow: 0 1px 3px rgba(5, 20, 28, .9);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* las cumbres: mayusculas espaciadas de atlas en tinta, con halo de papel, y un
+   triangulito de tinta clavado en la cima */
+.rotulo3d--cumbre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--fuente-titulo);
+  font-style: normal;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  color: var(--tinta);
+  opacity: 1;
+  text-shadow: 0 0 2px var(--espuma), 0 0 4px var(--espuma), 0 0 8px var(--espuma), 0 0 1px var(--espuma);
+}
+.rotulo3d--cumbre i {
+  order: 2;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 7px solid var(--tinta);
+  filter: drop-shadow(0 0 1.5px var(--espuma));
+}
+
+#nube.mapa { --tilt: 9deg; }
+
+.mapa__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* El mar desborda la caja y llena toda la pantalla (sabana gigante en el
+     SVG + overflow visible). Las tarjetas flotan encima. */
+  overflow: visible;
+  /* EL PLANO EN PERSPECTIVA. El mar y las islas se tumban 9 grados, fijos;
+     los pins se contra-inclinan (abajo) y quedan ERGUIDOS sobre el plano:
+     numeros en tres dimensiones, sin una sola libreria. */
+  transform: perspective(1500px) rotateX(var(--tilt));
+  transform-origin: 50% 64%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.mapa--agarrado .mapa__svg { cursor: grabbing; }
+
+/* --- Los mandos de la camara ---------------------------------------------- */
+
+.mapa-mandos {
+  position: absolute;
+  right: clamp(.8rem, 1.6vw, 1.6rem);
+  bottom: clamp(.9rem, 2.2vh, 1.6rem);
+  z-index: 6;
+  display: grid;
+  gap: 6px;
+}
+
+.mapa-mandos button {
+  width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-s);
+  background: var(--espuma);
+  color: var(--tinta);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--sombra-s);
+  transition: background var(--dur-rapida) var(--curva);
+}
+
+.mapa-mandos button:hover { background: var(--lava-1); }
+
+.mapa-pista {
+  position: absolute;
+  left: 50%;
+  bottom: .55rem;
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .08em;
+  color: var(--espuma);
+  opacity: .55;
+  pointer-events: none;
+}
+
+.mapa-reticula {
+  stroke: var(--espuma);
+  stroke-width: .7;
+  opacity: .16;
+}
+
+.mapa-grado {
+  font-family: var(--fuente-dato);
+  font-size: 10.5px;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+  fill: var(--espuma);
+  opacity: .55;
+}
+
+.mapa-norte line, .mapa-norte path {
+  stroke: var(--espuma);
+  stroke-width: 1.6;
+  fill: var(--espuma);
+}
+
+.mapa-norte__disco {
+  fill: var(--oceano-profundo);
+  opacity: .45;
+  stroke: var(--espuma);
+  stroke-width: 1;
+}
+
+.mapa-norte text {
+  font-family: var(--fuente-titulo);
+  font-size: 13px;
+  fill: var(--espuma);
+  opacity: .85;
+}
+
+/* La anotacion del NO: texto de mapa, no letra a mano. */
+.mapa-anotacion {
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  font-style: italic;
+  fill: var(--espuma);
+  opacity: .8;
+}
+
+.mapa-nota-no__linea {
+  stroke: var(--espuma);
+  stroke-width: 1;
+  opacity: .55;
+}
+
+/* --- Las islas, con relieve -------------------------------------------------------- */
+
+/* La plataforma somera: dos aureolas de espuma alrededor de la costa. */
+.mapa-isla__plataforma {
+  fill: none;
+  stroke: var(--espuma);
+  stroke-width: 11;
+  stroke-linejoin: round;
+  opacity: .16;
+}
+
+.mapa-isla__plataforma--honda {
+  stroke-width: 22;
+  opacity: .07;
+}
+
+/* La sombra de papel recortado, desplazada al SE: el volumen de la maqueta. */
+.mapa-isla__sombra {
+  fill: var(--oceano-profundo);
+  opacity: .45;
+}
+
+.mapa-isla__tierra {
+  fill: var(--lava-1);
+  stroke-width: 1.8;           /* el color de costa lo pone cada isla (-t) */
+  stroke-linejoin: round;
+}
+
+/* El hillshade NO->SE por encima de la tierra. */
+.mapa-isla__relieve {
+  fill: url(#mapa-relieve);
+  pointer-events: none;
+}
+
+.mapa-isla__cresta {
+  fill: none;
+  stroke: var(--tinta-tenue);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: .6;
+}
+
+.mapa-isla__nombre {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: .05em;
+  fill: var(--espuma);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--oceano-profundo);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  opacity: .95;
+}
+
+/* El nombre sobre tierra (islas grandes) se lee en tinta. */
+.mapa-isla[data-isla="hawaii"] .mapa-isla__nombre,
+.mapa-isla[data-isla="maui"] .mapa-isla__nombre {
+  fill: var(--espuma);
+  stroke: var(--oceano-profundo);
+}
+
+/* --- Los marcadores ---------------------------------------------------------------- */
+
+.mapa-sello { cursor: pointer; outline: none; }
+
+/* Solo la zona plana recibe el puntero: los graficos del pin (en 3D) no. */
+.mapa-sello__toca { fill: transparent; }
+.mapa-sello__pin, .mapa-sello__suelo, .mapa-sello__hilo { pointer-events: none; }
+
+/* EL PIN ERGUIDO. La cartela entera se contra-inclina respecto al plano
+   (rotateX inverso) y se contra-escala respecto al zoom de la camara
+   (scale 1/k): al acercarte crece el territorio, no la senaletica. El
+   levantamiento al pasar el raton usa la propiedad suelta translate, que
+   compone sin pisar nada. */
+.mapa-sello__pin {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(-1 * var(--tilt, 0deg))) scale(calc(1 / var(--k, 1)));
+  transition: translate var(--dur-rapida) var(--curva);
+}
+
+.mapa-sello:hover .mapa-sello__pin,
+.mapa-sello:focus-visible .mapa-sello__pin { translate: 0 -5px; }
+
+/* La sombra del pin en el plano del mar. */
+.mapa-sello__suelo {
+  fill: var(--oceano-profundo);
+  opacity: .5;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scale(calc(1 / var(--k, 1)));
+  transition: opacity var(--dur-rapida) var(--curva);
+}
+
+.mapa-sello:hover .mapa-sello__suelo { opacity: .7; }
+
+.mapa-sello__mastil {
+  stroke: var(--espuma);
+  stroke-width: 2;
+  opacity: .85;
+}
+
+.mapa-sello__hilo {
+  stroke: var(--espuma);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+  opacity: .65;
+  pointer-events: none;
+}
+
+.mapa-sello__disco {
+  fill: var(--espuma);
+  stroke: var(--sello-color, var(--acento));
+  stroke-width: 2.6;
+  transition: stroke-width var(--dur-rapida) var(--curva);
+}
+
+.mapa-sello__n {
+  font-family: var(--fuente-dato);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  fill: var(--tinta);
+}
+
+/* Leido: el disco se rellena con su acto y lleva su marca. */
+.mapa-sello--visto .mapa-sello__disco { fill: var(--sello-color, var(--acento)); }
+.mapa-sello--visto .mapa-sello__n { fill: var(--espuma); }
+
+.mapa-sello__visto { display: none; }
+.mapa-sello--visto .mapa-sello__visto {
+  display: block;
+  stroke: var(--espuma);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* El siguiente capitulo: un segundo anillo ESTATICO, sin pulso. */
+.mapa-sello__anillo-sig {
+  fill: none;
+  stroke: var(--sello-color, var(--acento));
+  stroke-width: 1.4;
+  stroke-dasharray: 3 4;
+  opacity: 0;
+}
+
+.mapa-sello--siguiente .mapa-sello__anillo-sig { opacity: .9; }
+
+/* El rotulo del capitulo. */
+.mapa-sello__rotulo {
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  fill: var(--espuma);
+  paint-order: stroke;
+  stroke: var(--oceano-profundo);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  opacity: .92;
+}
+
+/* Interaccion sobria: el anillo engorda y el pin se alza 5px. */
+.mapa-sello:hover .mapa-sello__disco,
+.mapa-sello:focus-visible .mapa-sello__disco { stroke-width: 4.2; }
+
+.mapa-sello:focus-visible .mapa-sello__disco { stroke: var(--acento); }
+
+.mapa-sello:hover .mapa-sello__rotulo { opacity: 1; }
+
+/* Resaltado por acto (hover en el panel): los demas se atenuan. */
+.mapa--resalta .mapa-sello { opacity: .3; transition: opacity var(--dur-media) var(--curva); }
+.mapa--resalta .mapa-sello--eco { opacity: 1; }
+
+/* --- La ficha fija ------------------------------------------------------------------ */
+
+.mapa-ficha {
+  position: fixed;
+  z-index: 24;
+  top: 50%;
+  right: clamp(1rem, 2.5vw, 2.5rem);
+  transform: translateY(-50%);
+  width: clamp(17rem, 21vw, 23rem);
+  max-height: 86vh;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  display: grid;
+  border: 1px solid var(--borde);
+  border-top: 4px solid var(--sello-color, var(--acento));
+  border-radius: var(--r-s);
+  background: var(--espuma);
+  box-shadow: var(--sombra-m);
+  pointer-events: none;
+  transition: border-color var(--dur-rapida) var(--curva);
+}
+
+.mapa-ficha[hidden] { display: none; }
+
+.mapa-ficha__img {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--noche);
+}
+
+.mapa-ficha__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: sepia(.15) contrast(1.04) brightness(.97);
+}
+
+.mapa-ficha__cuerpo {
+  display: grid;
+  gap: .3rem;
+  padding: var(--e-3) var(--e-4) var(--e-4);
+}
+
+.mapa-ficha__alto {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.mapa-ficha__n {
+  font-family: var(--fuente-dato);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--isla-ficha-t, var(--acento));
+}
+
+.mapa-ficha__visto {
+  margin-left: auto;
+  padding: .1em .55em;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-l);
+  letter-spacing: .05em;
+}
+
+.mapa-ficha__visto--siguiente {
+  border-color: var(--acento);
+  color: var(--acento);
+  font-weight: 700;
+}
+
+.mapa-ficha__en {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-xl);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--tinta);
+}
+
+.mapa-ficha__haw {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-s);
+  color: var(--isla-ficha-t, var(--tinta-suave));
+}
+
+.mapa-ficha__haw i { font-style: italic; color: var(--tinta-tenue); }
+
+.mapa-ficha__frase {
+  margin-top: .15rem;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-s);
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+.mapa-ficha__rubrica {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .03em;
+  color: var(--tinta-tenue);
+}
+
+.mapa-ficha__entrar {
+  margin-top: .25rem;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--isla-ficha-t, var(--acento));
+}
+
+/* --- Pantallas estrechas -------------------------------------------------------------- */
+
+@media (max-width: 999px) {
+  /* En pantalla estrecha la ficha fija se comia el mapa entero: fuera. Los
+     marcadores y el panel bastan; tocar un marcador entra directamente. */
+  .mapa-ficha { display: none !important; }
+}
+
+@media print {
+  #nube.mapa, .mapa-ficha { display: none !important; }
+}
+
+/* =============================================================================
+   REPARTO DIC-2026 (2): pilas, ola, gota y el ave de Kauaʻi
+   ========================================================================== */
+
+/* --- la PILA: varias cabezas sobre un solo mastil -------------------------------
+   El JS planta el .pila3d como planta un pin (translate -50%, -100% + escala);
+   las cabezas van en columna (la primera abajo) unidas por un espinazo, y los
+   rotulos salen a un lado con un filete corto, como en una leyenda. */
+.pila3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  padding: 0 0 4px;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.pila3d .pin3d__mastil,
+.pila3d .pin3d__sombra,
+.pila3d__filas::before { transition: opacity .7s var(--curva); }
+
+/* la casita con el ciclo parado: un punto discreto dice «todo a la vista» */
+.mapa-mandos__todo { position: relative; }
+.mapa-mandos__todo::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acento);
+}
+
+.pila3d__filas {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 7px;
+}
+
+/* el espinazo que une las cabezas */
+.pila3d__filas::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--espuma);
+  box-shadow: 0 0 0 1px rgba(5, 20, 28, .25);
+}
+
+.pin3d.pin3d--fila {
+  position: relative;
+  left: auto;
+  top: auto;
+  display: block;
+  padding: 0;
+  transform: none;
+  pointer-events: auto;
+}
+.pin3d--fila .pin3d__cabeza { z-index: 1; }
+
+.pin3d--fila .pin3d__rotulo {
+  position: absolute;
+  top: 50%;
+  margin: 0;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pila3d--der .pin3d--fila .pin3d__rotulo { left: calc(100% + 6px); }
+.pila3d--izq .pin3d--fila .pin3d__rotulo { right: calc(100% + 6px); flex-direction: row-reverse; }
+
+/* el filete corto entre cabeza y rotulo */
+.pin3d--fila .pin3d__rotulo::before {
+  content: "";
+  width: 10px;
+  height: 1.5px;
+  background: var(--sello-color, var(--acento));
+  box-shadow: 0 0 3px rgba(5, 20, 28, .6);
+}
+
+.pin3d--fila:hover .pin3d__rotulo,
+.pin3d--fila:focus-visible .pin3d__rotulo { color: #fff; }
+
+/* las ondas del resaltado salen de la cabeza de la fila */
+.pin3d--fila.pin3d--eco::before,
+.pin3d--fila.pin3d--eco::after { top: 13.5px; animation-name: pin3d-onda-fila; }
+/* en una pila las cabezas estan juntas: ondas mas cortas, que no se funden */
+@keyframes pin3d-onda-fila {
+  0%   { transform: scale(.9); opacity: .9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* la fila cuya ficha esta abierta: borde grueso y rotulo en blanco */
+.pin3d--abierta .pin3d__cabeza { border-width: 4px; }
+.pin3d--abierta .pin3d__rotulo { color: #fff; }
+
+/* atenuado por acto: el mastil comun se apaga si ninguna cabeza resalta */
+.mapa--resalta .pila3d .pin3d__mastil,
+.mapa--resalta .pila3d .pin3d__sombra,
+.mapa--resalta .pila3d .pila3d__filas::before { opacity: .22; }
+.mapa--resalta .pila3d:has(.pin3d--eco) .pin3d__mastil,
+.mapa--resalta .pila3d:has(.pin3d--eco) .pin3d__sombra,
+.mapa--resalta .pila3d:has(.pin3d--eco) .pila3d__filas::before { opacity: 1; }
+.mapa--resalta .pila3d:has(.pin3d--eco) { z-index: 4500 !important; }
+
+/* --- 01 · LA OLA: una ola que corre dentro de la cabeza y ondas en el agua ----- */
+.pin3d--ola .pin3d__cabeza { width: 32px; height: 32px; }
+.pin3d--ola .pin3d__cabeza b { position: relative; z-index: 1; translate: 0 -3px; }
+
+.pin3d__ola {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pin3d__ola > i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% + 16px);
+  height: 46%;
+  background: var(--sello-color, var(--acento));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4 V10 H0 Z'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4 V10 H0 Z'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 100%;
+  opacity: .55;
+  animation: pin3d-ola 2.4s linear infinite;
+}
+.pin3d__ola > i + i {
+  height: 34%;
+  opacity: .9;
+  animation-duration: 1.6s;
+  animation-direction: reverse;
+}
+@keyframes pin3d-ola { to { transform: translateX(-16px); } }
+
+.pin3d--visto.pin3d--ola .pin3d__ola > i { background: var(--espuma); opacity: .35; }
+.pin3d--visto.pin3d--ola .pin3d__ola > i + i { opacity: .55; }
+
+/* las ondas en el agua, bajo el mastil */
+.pin3d--ola .pin3d__sombra { position: relative; }
+.pin3d--ola .pin3d__sombra::before,
+.pin3d--ola .pin3d__sombra::after {
+  content: "";
+  position: absolute;
+  inset: -1px -4px;
+  border: 1.5px solid rgba(253, 248, 234, .85);
+  border-radius: 50%;
+  animation: pin3d-ondas 2.8s ease-out infinite;
+}
+.pin3d--ola .pin3d__sombra::after { animation-delay: 1.4s; }
+@keyframes pin3d-ondas {
+  0%   { transform: scale(.6); opacity: .9; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+/* --- 08 · LA GOTA: el agua que se va, bajando por el mastil -------------------- */
+.pin3d--gota .pin3d__mastil { position: relative; height: 16px; }
+.pin3d--gota .pin3d__mastil::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: 6px;
+  height: 8px;
+  margin-left: -3px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 18%, #8fd0ee 40%, #2f8fbf 100%);
+  box-shadow: 0 0 4px rgba(143, 208, 238, .9);
+  animation: pin3d-gota 2.6s cubic-bezier(.55, 0, .85, .4) infinite;
+}
+@keyframes pin3d-gota {
+  0%   { transform: translateY(0) scale(.4); opacity: 0; }
+  15%  { transform: translateY(0) scale(1); opacity: 1; }
+  80%  { transform: translateY(14px) scale(1); opacity: 1; }
+  100% { transform: translateY(17px) scale(1.4, .4); opacity: 0; }
+}
+
+/* --- 09 · EL AVE ROJA que vuela alrededor de Kauaʻi ----------------------------
+   El JS la coloca y la orienta cada frame (translate + rotate + escala); aqui
+   solo el dibujo y el aleteo. Roja por su acto (III, the cost). */
+.ave3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 2px 3px rgba(5, 20, 28, .45));
+  transition: opacity .7s var(--curva);
+}
+.ave3d svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.ave3d__cuerpo,
+.ave3d__ala {
+  fill: var(--sello-color, var(--alerta));
+  stroke: var(--espuma);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.ave3d__ala { fill: color-mix(in srgb, var(--sello-color, var(--alerta)) 88%, #000); }
+.ave3d__ojo { fill: #1a0f0a; stroke: none; }
+/* aleteo visto desde arriba: las alas se pliegan hacia el cuerpo y se abren */
+.ave3d__ala {
+  transform-box: view-box;
+  transform-origin: 0 0;          /* el (0,0) del viewBox: el eje del cuerpo */
+  animation: ave3d-aletea .5s ease-in-out infinite alternate;
+}
+@keyframes ave3d-aletea {
+  from { transform: scaleY(1); }
+  to   { transform: scaleY(.3); }
+}
+.ave3d__pico {
+  fill: none;
+  stroke: #2a1a12;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+/* mientras canta: un halo que late y notas que suben */
+.ave3d--canta { filter: drop-shadow(0 0 6px var(--espuma)) drop-shadow(0 2px 3px rgba(5, 20, 28, .45)); }
+.ave3d::after {
+  content: "♪";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  font: 700 16px/1 var(--fuente-titulo);
+  color: var(--espuma);
+  text-shadow: 0 1px 3px rgba(5, 20, 28, .8);
+  opacity: 0;
+  pointer-events: none;
+}
+.ave3d--canta::after { animation: ave3d-nota 1.6s ease-out infinite; }
+@keyframes ave3d-nota {
+  0%   { opacity: 0; translate: 0 0; }
+  20%  { opacity: 1; }
+  100% { opacity: 0; translate: 10px -22px; }
+}
+
+/* el aviso del canto: credito de la grabacion, abajo a la izquierda del mapa */
+.mapa-canto {
+  position: absolute;
+  left: 50%;
+  bottom: 3.2rem;
+  translate: -50% 0;
+  z-index: 6;
+  max-width: min(46rem, 80%);
+  margin: 0;
+  padding: .55rem 1rem;
+  border: 1px solid var(--borde);
+  border-left: 3px solid var(--alerta);
+  border-radius: var(--r-s);
+  background: var(--espuma);
+  box-shadow: var(--sombra-m);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--tinta);
+  pointer-events: none;
+}
+.mapa-canto b { color: var(--alerta); margin-right: .25em; }
+.mapa-canto i { color: var(--tinta-tenue); }
+.mapa-canto[hidden] { display: none; }
+.mapa-canto--sin { border-left-color: var(--tinta-tenue); }
+
+/* bajo el raton planea: alas abiertas del todo, quieta */
+.ave3d--quieta .ave3d__ala { animation: none; transform: scaleY(1); }
+.ave3d:focus { outline: none; }
+
+.mapa--resalta .ave3d { opacity: .22; transition: opacity var(--dur-media) var(--curva); }
+.mapa--resalta:has(.pin3d--eco[data-id="wao-akua"]) .ave3d { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pin3d__ola > i,
+  .pin3d--ola .pin3d__sombra::before,
+  .pin3d--ola .pin3d__sombra::after,
+  .pin3d--gota .pin3d__mastil::after,
+  .ave3d__ala { animation: none; }
+  .pin3d--fila.pin3d--eco::before { transform: scale(1.25); }
+}

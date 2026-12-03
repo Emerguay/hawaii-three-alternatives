@@ -1,0 +1,322 @@
+@charset "UTF-8";
+/* =============================================================================
+   20-soles.css  ·  los tres soles de la portada 3D
+   -----------------------------------------------------------------------------
+   mapa3d.js pinta los soles en dos lienzos 2D sobre el WebGL:
+     .mapa3d__halo   halo, rayos, hilo de luz y particulas, en modo 'screen'
+                     (se suma como luz al mar y al relieve de debajo)
+     .mapa3d__soles  el disco, la corona y el anillo grabado, pintura normal
+   Encima, en la capa HTML, cada sol es un <button class="sol3d"> de 0x0
+   clavado en el centro del disco: la diana (zona de clic y foco) y el
+   rotulo cuelgan de el. --r lo pone el JS: el radio del disco en pantalla.
+   Colores: solo tokens (--sol llega con el tono de cada alternativa).
+   ========================================================================== */
+
+.mapa3d__halo,
+.mapa3d__soles {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;     /* el pan y el clic en el mar pasan al lienzo GL */
+}
+
+.mapa3d__halo { mix-blend-mode: screen; }
+
+/* --- el boton ----------------------------------------------------------------- */
+
+.sol3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  --r: 18px;
+}
+
+.sol3d__diana {
+  position: absolute;
+  left: calc(var(--r) * -1.55);
+  top: calc(var(--r) * -1.55);
+  width: calc(var(--r) * 3.1);
+  height: calc(var(--r) * 3.1);
+  border-radius: 50%;
+}
+
+.sol3d:focus { outline: none; }
+.sol3d:focus-visible .sol3d__diana {
+  outline: 2px solid var(--tinta);
+  outline-offset: 4px;
+}
+
+/* --- el rotulo bajo el sol ----------------------------------------------------- */
+
+.sol3d__rotulo {
+  position: absolute;
+  left: 0;
+  top: calc(var(--r) * 2.2 + 10px);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  text-align: center;
+  white-space: nowrap;
+  isolation: isolate;
+}
+
+/* un lavado de papel detras del texto, sin caja: se deshace en el mapa */
+.sol3d__rotulo::before {
+  content: "";
+  position: absolute;
+  inset: -12px -30px -10px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--espuma) 78%, transparent) 0%,
+    color-mix(in srgb, var(--espuma) 45%, transparent) 55%,
+    transparent 100%);
+  transition: opacity var(--dur-media, .3s) var(--curva, ease);
+}
+
+.sol3d__n {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  font-family: var(--fuente-dato);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--sol) 38%, var(--tinta));
+}
+
+/* dos filetes finos a los lados, como en el titulo de una lamina */
+.sol3d__n::before,
+.sol3d__n::after {
+  content: "";
+  width: 16px;
+  height: 1px;
+  background: color-mix(in srgb, var(--sol) 55%, var(--tinta));
+  opacity: .7;
+}
+
+.sol3d__nombre {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.05;
+  letter-spacing: .01em;
+  color: var(--tinta);
+  text-shadow:
+    0 0 2px var(--espuma),
+    0 0 6px var(--espuma),
+    0 0 12px color-mix(in srgb, var(--sol) 45%, transparent);
+  transition: scale var(--dur-media, .3s) var(--curva, ease);
+}
+
+/* el lema: aparece al pasar o con el foco (transicion, nunca animacion) */
+.sol3d__lema {
+  max-width: 17rem;
+  max-height: 0;
+  overflow: hidden;
+  white-space: normal;
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.25;
+  color: var(--tinta-suave);
+  text-shadow: 0 0 2px var(--espuma), 0 0 4px var(--espuma), 0 0 9px var(--espuma), 0 0 14px var(--espuma);
+  opacity: 0;
+  translate: 0 -4px;
+  transition:
+    max-height var(--dur-media, .3s) var(--curva, ease),
+    opacity var(--dur-media, .3s) var(--curva, ease),
+    translate var(--dur-media, .3s) var(--curva, ease);
+}
+
+.sol3d:hover .sol3d__lema,
+.sol3d:focus-visible .sol3d__lema,
+.sol3d--foco .sol3d__lema {
+  max-height: 3.2em;
+  margin-top: 3px;
+  opacity: 1;
+  translate: 0 0;
+}
+
+.sol3d:hover .sol3d__nombre,
+.sol3d:focus-visible .sol3d__nombre,
+.sol3d--foco .sol3d__nombre { scale: 1.06; }
+
+.sol3d:hover .sol3d__rotulo::before,
+.sol3d--foco .sol3d__rotulo::before { inset: -16px -40px -14px; }
+
+/* al entrar, el rotulo se retira y deja todo al destello */
+.sol3d--entra .sol3d__rotulo {
+  opacity: 0;
+  transition: opacity .35s var(--curva, ease);
+}
+
+/* un nombre de isla o de cumbre bajo el rotulo de un sol se retira (JS) */
+.rotulo3d.rotulo3d--tapado {
+  opacity: .1;
+  transition: opacity var(--dur-media, .3s) var(--curva, ease);
+}
+
+/* los soles mandan: cuando el panel de actos resalta capitulos, no se apagan */
+.mapa--resalta .sol3d { opacity: 1; }
+
+/* --- LA PANTALLA PROYECTADA ----------------------------------------------------
+   Cada sol proyecta su imagen (logo o foto) en una pantalla que flota sobre el
+   mar. El haz de luz lo pinta mapa3d.js en el lienzo del halo; aqui va la
+   pantalla: papel iluminado, filo del color del sol, lineas de proyector muy
+   tenues y un destello que la cruza despacio. --w no hace falta: el JS fija
+   el ancho; el alto sale del aspect-ratio. Por debajo de pins y soles. */
+
+.proy3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* un pie largo no ensancha la pantalla */
+  justify-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: proy3d-entra 1.1s var(--curva, ease);   /* sin delay ni fill-mode: nunca queda oculta */
+}
+
+@keyframes proy3d-entra {
+  from { opacity: 0; scale: .9; filter: blur(4px); }
+}
+
+.proy3d__pie {
+  font-family: var(--fuente-dato);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--espuma);
+  text-shadow: 0 1px 3px rgba(5, 20, 28, .9), 0 0 8px color-mix(in srgb, var(--sol) 70%, transparent);
+}
+
+.proy3d__pantalla {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1.5px solid color-mix(in srgb, var(--sol) 75%, var(--espuma));
+  background:
+    radial-gradient(120% 70% at 50% 115%, color-mix(in srgb, var(--sol) 38%, var(--espuma)) 0%, var(--espuma) 62%);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--sol) 16%, transparent),
+    0 0 26px color-mix(in srgb, var(--sol) 55%, transparent),
+    0 16px 30px -14px rgba(5, 20, 28, .6);
+  transition: box-shadow var(--dur-media, .3s) var(--curva, ease),
+              translate var(--dur-media, .3s) var(--curva, ease);
+}
+
+.proy3d__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.proy3d--logo .proy3d__img {
+  object-fit: contain;
+  padding: 6%;
+  mix-blend-mode: multiply;
+}
+.proy3d--foto .proy3d__img {
+  object-fit: cover;
+  filter: saturate(.92) sepia(.1) contrast(1.03);
+}
+
+/* lineas de proyector y la luz que entra desde abajo */
+.proy3d__pantalla::before,
+.proy3d__pantalla::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.proy3d__pantalla::before {
+  background: repeating-linear-gradient(0deg,
+    transparent 0 2px, rgba(255, 252, 244, .07) 2px 3px);
+  z-index: 1;
+}
+.proy3d__pantalla::after {
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--sol) 42%, transparent) 0%, transparent 38%);
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+
+/* el destello que cruza la pantalla, lento */
+.proy3d__brillo {
+  position: absolute;
+  inset: -20% -60%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(105deg,
+    transparent 42%, rgba(255, 252, 244, .38) 50%, transparent 58%);
+  translate: -60% 0;
+  animation: proy3d-destello 7.5s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 2.3s);
+}
+@keyframes proy3d-destello {
+  0%, 62% { translate: -60% 0; }
+  100%    { translate: 60% 0; }
+}
+
+.proy3d:hover .proy3d__pantalla,
+.proy3d--foco .proy3d__pantalla {
+  translate: 0 -3px;
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--sol) 26%, transparent),
+    0 0 40px color-mix(in srgb, var(--sol) 75%, transparent),
+    0 20px 34px -14px rgba(5, 20, 28, .65);
+}
+
+.proy3d:focus { outline: none; }
+
+/* sin sitio en pantalla: se esconde SIN display:none, para que la animacion
+   de entrada no vuelva a empezar cada vez que reaparece */
+.proy3d--fuera { visibility: hidden; pointer-events: none; }
+
+/* hasta que la imagen esta decodificada: invisible, y luego aparece suave */
+.proy3d { transition: opacity .6s var(--curva, ease); }
+.proy3d--carga { opacity: 0; }
+
+/* la pantalla se va con el destello de entrada de su sol */
+.mapa--resalta .proy3d { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .proy3d,
+  .proy3d__brillo { animation: none; }
+  .proy3d__pantalla { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sol3d__nombre,
+  .sol3d__lema,
+  .sol3d__rotulo,
+  .sol3d__rotulo::before { transition: none; }
+}

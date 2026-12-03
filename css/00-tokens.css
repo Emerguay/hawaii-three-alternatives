@@ -1,0 +1,237 @@
+@charset "UTF-8";
+/* ===========================================================================
+   00-tokens.css  ·  EL SISTEMA DE COLOR, MEDIDA Y MOVIMIENTO DEL VISOR
+   ---------------------------------------------------------------------------
+   Este es el UNICO archivo del proyecto donde puede existir un color literal.
+   En cualquier otro CSS se escribe var(--x); en canvas, ctx.token('--x').
+   Si falta un token, se pide aqui: no se inventa un hex en una escena.
+
+   Dos convenciones de escritura en este archivo:
+   1. Los comentarios van en espanol sin tildes (ASCII), como pide el contrato.
+   2. Los terminos en ʻōlelo Hawaiʻi SI llevan su ʻokina (U+02BB) y sus kahakō,
+      tambien dentro de los comentarios, porque de aqui se copian y pegan.
+      El archivo esta en UTF-8 y empieza por @charset: no editar con PowerShell.
+
+   DIRECCION DE DISENO (v2, oct-2026): ATLAS PINTADO DE DIA. La primera
+   version era una noche oceanica — elegante, pero leia como "sobria" y no
+   contaba el lugar. Esta es la enmienda: papel de arena calido, tinta
+   volcanica, y los colores de las islas como tintas de cartel de los anos 30
+   (la epoca de los menus de Matson que ya viven en la seccion 7). Un atlas
+   ilustrado y un diario de campo, no un folleto: la exuberancia va en el
+   PAISAJE PINTADO y la flora dibujada (lehua, kalo, helechos), nunca en
+   tiki, hula de postal ni simbolos con carga sagrada. La regla del DOT
+   sigue: negro+rojo y rojo+amarillo no son pares de acento genericos.
+
+   NOTA METODOLOGICA QUE HAY QUE CONTAR EN EL VISOR: ningun estatuto define
+   valores de color. HRS §5-16.5 nombra los colores de isla en palabras
+   (red, pink, yellow, purple, green, orange, white, gray). Todos los hex de
+   abajo son derivacion de diseno nuestra: el NOMBRE es ley, el VALOR es
+   decision de autor. Eso se dice en la seccion 13.
+   =========================================================================== */
+
+:root {
+
+  /* -------------------------------------------------------------------------
+     LAS OCHO ISLAS  ·  HRS §5-16.5 "Official island colors"
+     -------------------------------------------------------------------------
+     LA escala categorica del visor entero, recalibrada para fondo claro:
+     si un grafico desagrega por isla usa estos ocho y ninguno mas; si no
+     desagrega por isla, monocromo de --acento. El color significa siempre
+     lo mismo en las trece secciones.
+
+     En papel claro la claridad se invierte: el color pleno es mas OSCURO que
+     el papel, la variante -d es mas CLARA (lavada con el papel), y para TEXTO
+     en color de isla existe -t, un escalon mas de tinta. NUNCA codificar solo
+     con color: forma, rotulo o posicion siempre al lado. */
+
+  /* Hawaiʻi · rojo · lei de ʻohiʻa lehua. 4,9:1 sobre el papel. */
+  --isla-hawaii: #C13524;
+  /* Maui · rosa · lokelani. Marca y relleno; para texto, -t. */
+  --isla-maui: #C9558D;
+  /* Oʻahu · amarillo · puaʻilima. El estatuto dice "yellow": aqui es ocre de
+     cartel para que exista sobre papel; para texto usar -t o --tinta. */
+  --isla-oahu: #D9A514;
+  /* Kauaʻi · purpura · mokihana (la baya es VERDE aunque el color sea
+     purpura; la discordancia es material honesto). */
+  --isla-kauai: #6E4FC9;
+  /* Molokaʻi · verde · flor blanca de kukui. */
+  --isla-molokai: #2F8A4D;
+  /* Lānaʻi · naranja · kaunaʻoa. */
+  --isla-lanai: #D07818;
+  /* Niʻihau · blanco · pupu (concha). En papel, un nacar gris calido con
+     canto: el "blanco" se dibuja con contorno, no se afirma con relleno. */
+  --isla-niihau: #A8A091;
+  /* Kahoʻolawe · gris · hinahina. Tambien el color del DATO AUSENTE en todo
+     el visor: la isla de acceso restringido es el hueco en los datos. */
+  --isla-kahoolawe: #75746C;
+
+  /* Variantes -d: la misma isla LAVADA con el papel (~55%), para series de
+     fondo, nodos no visitados y pistas vacias. Subordinadas, nunca texto. */
+  --isla-hawaii-d: #DD9B8C;
+  --isla-maui-d: #E2A9C5;
+  --isla-oahu-d: #E7CE8B;
+  --isla-kauai-d: #B4A6E5;
+  --isla-molokai-d: #99C5A4;
+  --isla-lanai-d: #E9BC85;
+  --isla-niihau-d: #D3CDC0;
+  --isla-kahoolawe-d: #B8B6AE;
+
+  /* Variantes -t: la isla como TINTA DE TEXTO sobre papel (>=4,5:1 las ocho).
+     Subtitulos, numeros de seccion, rotulos en color de isla. */
+  --isla-hawaii-t: #9E2B1C;
+  --isla-maui-t: #A03A6C;
+  --isla-oahu-t: #82640C;
+  --isla-kauai-t: #583DA8;
+  --isla-molokai-t: #1F6B39;
+  --isla-lanai-t: #96540F;
+  --isla-niihau-t: #6B655A;
+  --isla-kahoolawe-t: #5C5B54;
+
+  /* -------------------------------------------------------------------------
+     FONDO Y SUPERFICIES  ·  el papel del atlas
+     -------------------------------------------------------------------------
+     Se conservan los NOMBRES --lava-* para no tocar trece escenas, pero la
+     rampa es ahora PAPEL: arena calida que se hornea al subir de peldano.
+     Uso: 0 pagina · 1 seccion · 2 tarjeta · 3 tarjeta elevada · 4 superficie
+     activa/hover · 5 chip, pildora, cabecera de tabla. */
+  --lava-0: #F6EEDC;
+  --lava-1: #F1E7CE;
+  --lava-2: #EADDBE;
+  --lava-3: #E0D0A8;
+  --lava-4: #D4BF92;
+  --lava-5: #C3AA77;
+
+  /* -------------------------------------------------------------------------
+     TINTA  ·  tinta volcanica sobre papel
+     -------------------------------------------------------------------------
+     No es negro neutro: es basalto con temperatura. 13,2:1 / 8,1:1 / 4,7:1
+     sobre --lava-0. --tinta-tenue es el minimo legible: por debajo no hay
+     nada. */
+  /* Oscurecidas a peticion del autor (nov-2026): el texto corrido iba en
+     plomo y pedia NEGRO. La jerarquia se conserva, pero toda la escala baja:
+     15,8:1 / 12,4:1 / 7,3:1 sobre el papel. */
+  --tinta: #1E150C;
+  --tinta-suave: #312618;
+  --tinta-tenue: #54463A;
+
+  /* -------------------------------------------------------------------------
+     ACENTOS  ·  los tintes reales del kapa, a densidad de imprenta
+     -------------------------------------------------------------------------
+       --acento        ʻukiʻuki profundo: interfaz, foco, enlaces, monocromo
+                       de graficos sin islas. 5,1:1 sobre papel.
+       --acento-calido ʻolena (curcuma) horneada: titulares a mano y datos
+                       resaltados GRANDES (3,4:1: nunca texto pequeno).
+       --alerta        noni quemado: avisos y datos en disputa. Jamas como
+                       superficie ni cromado (regla de Kū). */
+  --acento: #0E7C8C;
+  --acento-calido: #AE6A0C;
+  --alerta: #B93A28;
+
+  /* -------------------------------------------------------------------------
+     PAISAJE  ·  para pintar, no para la interfaz
+     -------------------------------------------------------------------------
+     Los colores del mapa, de los horizontes por actos y de las escenas.
+       --oceano-profundo  mar abierto y sombra de ladera
+       --oceano           kai papa, arrecife, agua somera
+       --espuma           rompiente, nube, luz: SOLO sobre color, nunca texto
+                          sobre papel
+       --verde-wao        bosque alto, kalo, cana
+       --tierra-roja      suelo de plantacion (no llamarlo ʻalaea en pantalla)
+       --cielo            la banda alta del horizonte pintado
+       --laguna           agua de orilla, mas clara que --oceano */
+  --oceano-profundo: #0E4A60;
+  --oceano: #1E7F8E;
+  --laguna: #7FC4BF;
+  --cielo: #CfE4D8;
+  --espuma: #FDF8EA;
+  --verde-wao: #477A41;
+  --tierra-roja: #A34A28;
+
+  /* EL RELIEVE DEL MAPA 3D (mapa3d.js): tinta hipsometrica de atlas fisico,
+     de la llanura costera (1) a las cumbres (6); la plataforma somera que
+     rodea cada costa; la arena de la orilla; y el mar del globo, mas azul
+     que --oceano para que la plataforma celeste respire encima. */
+  --relieve-1: #DCEBBB;
+  --relieve-2: #BDD893;
+  --relieve-3: #96C171;
+  --relieve-4: #6EA258;
+  --relieve-5: #4B8247;
+  --relieve-6: #2F5C3A;
+  --plataforma: #C4E8EC;
+  --arena-costa: #EADBA8;
+  --mar-atlas: #4D97BB;
+  --mar-atlas-hondo: #1B577C;
+
+  /* -------------------------------------------------------------------------
+     FOTOGRAFIA  ·  la noche vive dentro de las fotos
+     -------------------------------------------------------------------------
+     Las laminas fotograficas conservan su velo oscuro y su letra clara pase
+     lo que pase con el tema: texto sobre imagen necesita noche debajo. Estos
+     tokens existen para que 12-foto.css no dependa de la rampa del papel. */
+  /* LOS TRES SOLES de la portada, uno por alternativa. Luz calida y propia
+     de cada una: tierra encendida (Kahoʻolawe), oro de arrecife (Hāʻena),
+     naranja de la ʻAha Pūnana Leo. Brillo y halo se derivan de estos. */
+  --sol-kahoolawe: #E8743B;
+  --sol-haena: #F2C14E;
+  --sol-punana: #F08A24;
+
+  --noche: #1B120A;
+  --noche-velo: rgba(27, 18, 10, 0.62);
+  --crema-foto: #F6EDDC;
+
+  /* -------------------------------------------------------------------------
+     ESTRUCTURA  ·  bordes, vidrio y sombra
+     -------------------------------------------------------------------------
+     El borde es tinta al 16%: filo de pluma, no linea de formulario. El
+     vidrio es papel al 82% para paneles flotantes (con backdrop-filter).
+     Las sombras son calidas: sombra de objeto sobre una mesa al sol, no
+     sombra gris de interfaz. */
+  --borde: rgba(36, 26, 16, 0.16);
+  --vidrio: rgba(248, 241, 226, 0.84);
+  --sombra-s: 0 1px 2px rgba(92, 61, 24, 0.18), 0 0 0 1px rgba(92, 61, 24, 0.05);
+  --sombra-m: 0 18px 44px -16px rgba(92, 61, 24, 0.35), 0 4px 12px rgba(92, 61, 24, 0.12);
+
+  /* -------------------------------------------------------------------------
+     TIPOGRAFIA  ·  las familias y la escala
+     -------------------------------------------------------------------------
+     Verificadas glifo a glifo sobre el woff2: EB Garamond e Inter tienen la
+     ʻokina U+02BB y los diez kahakō. La lista negra de familias que declaran
+     el rango sin tener el glifo esta en 02-tipografia.css. Caveat (la letra
+     a mano) se carga en 10-acabado.css y tambien esta verificada. */
+  --fuente-titulo: "EB Garamond", "Noto Serif", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --fuente-texto: "Inter", "Noto Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --fuente-dato: "Inter", "Noto Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+
+  /* Escala. Los tres pequenos fijos (interfaz); los grandes fluidos. */
+  --t-xs: 0.75rem;
+  --t-s: 0.875rem;
+  --t-m: 1rem;
+  --t-l: clamp(1.125rem, 1.02rem + 0.42vw, 1.3rem);
+  --t-xl: clamp(1.4rem, 1.18rem + 0.95vw, 1.9rem);
+  --t-2xl: clamp(1.9rem, 1.48rem + 2.1vw, 3rem);
+  --t-3xl: clamp(2.6rem, 1.86rem + 3.7vw, 4.75rem);
+
+  /* -------------------------------------------------------------------------
+     ESPACIADO Y FORMA
+     ------------------------------------------------------------------------- */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-8: 4rem;
+  --r-s: 4px;
+  --r-m: 10px;
+  --r-l: 20px;
+
+  /* -------------------------------------------------------------------------
+     MOVIMIENTO
+     -------------------------------------------------------------------------
+     Tres duraciones y una curva. prefers-reduced-motion se corta en
+     01-base.css y cada escena pinta su estado final con ctx.reducido. */
+  --dur-rapida: 140ms;
+  --dur-media: 320ms;
+  --dur-lenta: 720ms;
+  --curva: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

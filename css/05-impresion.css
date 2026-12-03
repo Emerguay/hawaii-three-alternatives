@@ -1,0 +1,144 @@
+@charset "UTF-8";
+/* =============================================================================
+   05-impresion.css
+   -----------------------------------------------------------------------------
+   El respaldo. Si el dia de la presentacion falla la red, o si alguien quiere
+   leer el trabajo en papel, esto tiene que dar un PDF legible.
+
+   Regla: lo que no se puede imprimir se SUSTITUYE por su texto, no se esconde
+   en silencio. Un hueco en blanco donde habia un mapa parece un error; una nota
+   que dice que ahi hay un mapa interactivo y donde verlo, no.
+
+   OJO: este archivo solo sirve si alguien EXPORTA el PDF y lo LEE. No se da por
+   bueno sin mirarlo.
+   ========================================================================== */
+
+@page {
+  margin: 18mm 16mm;
+}
+
+:root {
+  --tinta: #000;
+  --tinta-suave: #222;
+  --tinta-tenue: #555;
+  --borde: #bbb;
+}
+
+html, body {
+  background: #fff !important;
+  color: #000 !important;
+  font-size: 10.5pt;
+}
+
+/* La nube, el rail y los controles no se imprimen. */
+#nube, #rail, #volver, .saltar, #aviso { display: none !important; }
+
+#escenario, #lector {
+  position: static !important;
+  inset: auto !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  background: #fff !important;
+  filter: none !important;
+}
+
+#recorrido {
+  max-width: none;
+  padding: 0;
+}
+
+.seccion { break-inside: auto; }
+
+.seccion__cabecera {
+  break-after: avoid;
+  border-bottom: 1pt solid #000;
+}
+
+.seccion__titulo { font-size: 20pt; color: #000; }
+.seccion__subtitulo { font-size: 13pt; color: #000; }
+.seccion__entradilla { font-size: 11pt; color: #222; }
+.seccion__meta { color: #555; }
+
+/* La ficha se imprime entera y sin cortarse: es la mitad de la nota y tiene que
+   poder leerse en papel igual que en pantalla. */
+.ficha {
+  break-inside: avoid;
+  grid-template-columns: repeat(2, 1fr);
+  border: 1pt solid #000;
+  background: none;
+  gap: 0;
+}
+.ficha__campo {
+  background: none;
+  border-right: 0.5pt solid #bbb;
+  border-bottom: 0.5pt solid #bbb;
+  padding: 4mm;
+}
+.ficha__rotulo { color: #000; }
+.ficha__cuerpo { color: #000; }
+
+.seccion__texto { max-width: none; }
+.seccion__texto p { color: #000; orphans: 3; widows: 3; }
+
+.destacado { border-left: 2pt solid #000; break-inside: avoid; }
+.destacado p { color: #000; font-size: 13pt; }
+
+.cifras { grid-template-columns: repeat(3, 1fr); break-inside: avoid; }
+.cifra { background: none; border: 0.5pt solid #bbb; border-left: 2pt solid #000; }
+.cifra__valor { color: #000; }
+
+.vinculo { background: none; border: 0.5pt dashed #777; break-inside: avoid; }
+.enlaces { break-inside: avoid; }
+.enlaces__nodo { background: none; border: 0.5pt solid #bbb; }
+
+/* Las URL se escriben: en papel un enlace azul no sirve de nada. */
+.fuentes a::after,
+.seccion__texto a[href^="http"]::after {
+  content: " (" attr(href) ")";
+  font-size: 8pt;
+  color: #555;
+  word-break: break-all;
+}
+
+.fuentes { break-inside: avoid; }
+.fuentes__lista { color: #333; font-size: 9pt; }
+
+/* Las figuras no se imprimen, pero dejan dicho que existen y donde verlas. */
+.escena {
+  width: auto !important;
+  margin-inline: 0 !important;
+  min-height: 0;
+  break-inside: avoid;
+}
+.escena > * { display: none !important; }
+.escena::after {
+  content: "[ Interactive figure — see the online viewer ]";
+  display: block;
+  padding: 6mm;
+  border: 0.5pt dashed #777;
+  color: #555;
+  font-size: 9pt;
+  font-style: italic;
+  text-align: center;
+}
+
+/* Las glosas de los terminos hawaianos se despliegan al lado de la palabra. */
+.haw-globo {
+  position: static !important;
+  display: inline;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #555;
+  font-size: 9pt;
+}
+.haw-globo::before { content: " ("; }
+.haw-globo::after { content: ")"; }
+.haw-glosa { border-bottom: 0; }

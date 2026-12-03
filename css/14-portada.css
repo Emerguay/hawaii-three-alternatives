@@ -1,0 +1,502 @@
+@charset "UTF-8";
+/* =============================================================================
+   14-portada.css  ·  la entrada del atlas
+   -----------------------------------------------------------------------------
+   V3. Lo que estaba mal (y lo dijo el autor del encargo): se entraba y se
+   veian trece nombres hawaianos sueltos sobre un fondo oscuro; no se entendia
+   de que iba el trabajo ni por donde empezar.
+
+   Como queda:
+     · El mapa pintado ocupa TODA la pantalla: lo primero que se ve es el
+       archipielago, con cada capitulo clavado en su isla y rotulado en ingles.
+     · A la izquierda, un panel de papel cuenta la historia en una frase y en
+       CUATRO ACTOS con sus fechas; cada acto ilumina sus sellos al pasar por
+       encima. Debajo, el boton que empieza la historia por el capitulo 01.
+     · La foto de satelite desaparece: el decorado es el propio mapa.
+   ========================================================================== */
+
+/* --- Fuera el fondo de satelite --------------------------------------------- */
+
+#fondo { display: none !important; }
+
+/* --- El mapa ocupa todo ------------------------------------------------------- */
+
+#nube {
+  inset: 0;
+  background: none;
+}
+
+/* En escritorio la plancha cede el carril izquierdo al panel de historia y el
+   derecho a la ficha fija: el mapa vive ENTERO en el hueco central y nada se
+   tapa con nada. */
+@media (min-width: 1000px) {
+  #nube {
+    inset-block-start: clamp(5.5rem, 9vh, 7.5rem);   /* bajo la banda */
+    inset-inline-start: min(25rem, 32vw);
+    inset-inline-end: clamp(17rem, 21vw, 23rem);
+  }
+
+  /* El mapa 3D va A SANGRE de lado a lado: el oceano llega a los bordes y
+     el panel y la ficha flotan encima. (Las franjas de papel a los lados
+     eran del mapa plano y aqui se veian mal.) */
+  #nube.mapa3d { inset-inline: 0; }
+}
+
+/* --- LA BANDA DE CABECERA: titulo grande + sellos institucionales -------------- */
+
+.portada__banda {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-5);
+  padding: .8rem clamp(1rem, 3vw, 3rem) .7rem;
+  background: var(--espuma);
+  border-bottom: 1px solid var(--borde);
+  box-shadow: 0 2px 0 rgba(36, 26, 16, .06), var(--sombra-s);
+  pointer-events: auto;
+}
+
+.portada__titular { min-width: 0; }
+
+.portada__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 500;
+  line-height: .98;
+  color: var(--tinta);
+}
+
+.portada__subtitulo {
+  margin: .25rem 0 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-s);
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+.portada__linea2 {
+  margin: .1rem 0 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.portada__logos {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2rem);
+  flex: 0 0 auto;
+}
+
+.portada__logos img {
+  height: clamp(2.9rem, 4.4vw, 4.1rem);
+  width: auto;
+  /* Los logos llegan sobre blanco: multiply los funde con el papel. */
+  mix-blend-mode: multiply;
+}
+
+.portada__logos img[alt^="CCD"] { height: clamp(2.2rem, 3.4vw, 3.1rem); }
+
+/* Los autores: presentes pero discretos, en una columna compacta. */
+.portada__autores {
+  flex: 0 1 auto;
+  display: grid;
+  gap: .1rem;
+  text-align: right;
+}
+
+.portada__autores p {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .03em;
+  color: var(--tinta-suave);
+  line-height: 1.35;
+}
+
+/* --- La columna de historia, sobre papel -------------------------------------- */
+
+#portada {
+  display: block;
+  padding: 0;
+  text-align: left;
+  pointer-events: none;
+}
+
+.portada__cabeza {
+  position: absolute;
+  /* Colgado bajo la banda (no centrado): con el bloque IV el panel crece, y
+     centrado se le metia la cabeza debajo de la banda. Si no cabe, baja. */
+  top: 9.4rem;
+  left: clamp(1rem, 3vw, 3rem);
+  width: min(23.5rem, 31vw);
+  max-width: none;
+  display: grid;
+  gap: var(--e-2);
+  padding: clamp(var(--e-4), 2.5vh, var(--e-5));
+  /* Sobrio: tarjeta de papel solida con filo de regla, no vidrio difuminado. */
+  border: 1px solid var(--borde);
+  border-top: 3px solid var(--tinta-suave);
+  border-radius: var(--r-s);
+  background: var(--espuma);
+  box-shadow: var(--sombra-m);
+  pointer-events: auto;
+  max-height: calc(100vh - 10.4rem);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.portada__cabeza::after { display: none; }
+
+/* (El rotulo de curso y el titulo del panel se mudaron a la banda global.) */
+
+/* La frase que dice de que va TODO el trabajo. */
+.portada__que {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--t-s);
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
+.portada__que strong { color: var(--tinta); }
+
+/* --- Los cuatro actos ---------------------------------------------------------- */
+
+.portada__actos {
+  display: grid;
+  gap: var(--e-1);
+  margin: var(--e-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portada__acto {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: baseline;
+  gap: var(--e-2);
+  padding: .32rem .6rem;
+  border-left: 3px solid var(--acto-color, var(--acento));
+  border-radius: 0 var(--r-s) var(--r-s) 0;
+  background: rgba(255, 252, 244, .45);
+  cursor: pointer;
+  transition: background var(--dur-rapida) var(--curva),
+              transform var(--dur-rapida) var(--curva);
+}
+
+.portada__acto:hover,
+.portada__acto:focus-visible {
+  background: var(--espuma);
+  transform: translateX(3px);
+}
+
+.portada__acto-n {
+  position: relative;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-l);
+  font-weight: 600;
+  color: var(--acto-color, var(--acento));
+}
+
+/* el numeral tambien late en ondas mientras su acto se ve en el mapa */
+.portada__acto:not(.portada__acto--alt) .portada__acto-n::after {
+  content: "";
+  position: absolute;
+  left: .35em;
+  top: 50%;
+  width: 1.5em;
+  height: 1.5em;
+  margin: -.75em 0 0 -.75em;
+  border: 1.5px solid var(--acto-color, var(--acento));
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.portada__acto:not(.portada__acto--alt):hover .portada__acto-n::after,
+.portada__acto:not(.portada__acto--alt):focus-visible .portada__acto-n::after {
+  animation: acto-onda 2s cubic-bezier(.2, .6, .35, 1) infinite;
+}
+/* el acto que el ciclo tiene encendido: fondo de papel y su numeral en ondas;
+   los otros dos actos del panel se apagan a transparencia, como en el mapa
+   (el bloque IV de las alternativas no se toca, como los soles) */
+.portada__acto--ciclo { background: var(--espuma); }
+.portada__acto[data-acto] { transition: opacity .7s var(--curva), background var(--dur-rapida) var(--curva), transform var(--dur-rapida) var(--curva); }
+#actos:has(.portada__acto--ciclo) .portada__acto[data-acto]:not(.portada__acto--ciclo) { opacity: .32; }
+.portada__acto--ciclo .portada__acto-n::after {
+  animation: acto-onda 2s cubic-bezier(.2, .6, .35, 1) infinite;
+}
+
+@keyframes acto-onda {
+  0%   { transform: scale(.6); opacity: .8; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portada__acto:hover .portada__acto-n::after { animation: none; }
+}
+
+.portada__acto-titulo {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-m);
+  font-weight: 600;
+  color: var(--tinta);
+  line-height: 1.2;
+}
+
+.portada__acto-sub {
+  display: block;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 400;
+  color: var(--tinta-tenue);
+}
+
+.portada__acto-anios {
+  font-family: var(--fuente-dato);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-xs);
+  color: var(--tinta-tenue);
+  white-space: nowrap;
+}
+
+/* --- Empezar -------------------------------------------------------------------- */
+
+.portada__empezar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  margin-top: var(--e-2);
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--r-s);
+  background: var(--acento);
+  color: var(--espuma);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-s);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: var(--sombra-s);
+  transition: transform var(--dur-rapida) var(--curva),
+              box-shadow var(--dur-rapida) var(--curva);
+}
+
+.portada__empezar:hover,
+.portada__empezar:focus-visible {
+  color: var(--espuma);
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-m);
+}
+
+.portada__como {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: .04em;
+  line-height: 1.5;
+  color: var(--tinta-tenue);
+  text-align: center;
+}
+
+/* --- EL ACTO IV: las tres alternativas, destacadas ------------------------------
+   No es una fila mas del indice: es el bloque que vale la mitad del trabajo.
+   Papel tostado por el sol, y un boton por alternativa con su disco solar. */
+
+.portada__acto--alt {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e-2);
+  margin-top: var(--e-1);
+  padding: .6rem .6rem .7rem;
+  border-left-width: 3px;
+  border-radius: 0 var(--r-m) var(--r-m) 0;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--sol-haena) 26%, transparent) 0%, transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--sol-kahoolawe) 16%, transparent) 0%, transparent 65%),
+    var(--espuma);
+  box-shadow: var(--sombra-s);
+  cursor: default;
+}
+
+.portada__acto--alt:hover { transform: none; }
+
+.portada__alt-cab {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: baseline;
+  gap: var(--e-2);
+}
+
+.portada__alts { display: grid; gap: .35rem; }
+
+.portada__alt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.9rem 1.5rem 1fr;
+  align-items: center;
+  gap: var(--e-2);
+  padding: .32rem .6rem .32rem .45rem;
+  border: 1px solid color-mix(in srgb, var(--sol) 45%, var(--borde));
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--sol) 9%, var(--espuma));
+  color: var(--tinta);
+  text-decoration: none;
+  transition: translate var(--dur-rapida) var(--curva),
+              box-shadow var(--dur-rapida) var(--curva),
+              background var(--dur-rapida) var(--curva);
+}
+
+.portada__alt:hover,
+.portada__alt:focus-visible {
+  translate: 3px 0;
+  background: color-mix(in srgb, var(--sol) 20%, var(--espuma));
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--sol) 80%, transparent);
+  color: var(--tinta);
+}
+
+/* El disco solar: nucleo claro, cuerpo del color del sol y una corona de
+   rayos finos que gira MUY despacio solo al pasar por encima (la portada no
+   se mueve sola en reposo). */
+.portada__alt-sol {
+  position: relative;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+}
+
+.portada__alt-sol::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg,
+    color-mix(in srgb, var(--sol) 85%, transparent) 0deg 5deg, transparent 5deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 52%, var(--tinta) 54%, var(--tinta) 70%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 52%, var(--tinta) 54%, var(--tinta) 70%, transparent 72%);
+}
+
+.portada__alt:hover .portada__alt-sol::before,
+.portada__alt:focus-visible .portada__alt-sol::before { animation: portada-rayos 9s linear infinite; }
+
+@keyframes portada-rayos { to { rotate: 360deg; } }
+
+.portada__alt-sol i {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, var(--espuma) 0%, var(--sol) 52%,
+    color-mix(in srgb, var(--sol) 75%, var(--tinta)) 100%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--sol) 75%, transparent);
+}
+
+.portada__alt-n {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-l);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: color-mix(in srgb, var(--sol) 45%, var(--tinta));
+}
+
+.portada__alt-txt { display: grid; min-width: 0; line-height: 1.2; }
+
+.portada__alt--logo { grid-template-columns: 1.9rem 1.5rem 1fr 2.3rem; }
+.portada__alt-logo {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--espuma);
+  border: 1px solid color-mix(in srgb, var(--sol) 45%, var(--borde));
+  object-fit: contain;
+  padding: 3px;
+  mix-blend-mode: multiply;
+}
+/* una foto (Hāʻena) en vez de logo: llena el circulo, sin fundido */
+.portada__alt-logo--foto {
+  padding: 0;
+  object-fit: cover;
+  mix-blend-mode: normal;
+  border-width: 1.5px;
+}
+
+.portada__alt-txt b {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-m);
+  font-weight: 600;
+}
+
+.portada__alt-txt small {
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  color: var(--tinta-tenue);
+}
+
+/* --- Los dos botones protagonistas ------------------------------------------------ */
+
+.portada__botones { display: grid; gap: var(--e-2); margin-top: var(--e-1); }
+.portada__botones .portada__empezar { margin-top: 0; padding: .62rem var(--e-4); }
+
+/* Con el bloque IV el panel va justo: los rotulos secundarios ceden. */
+.portada__acto--alt .portada__alt-cab { grid-template-columns: 2rem 1fr; }
+.portada__acto--alt .portada__acto-anios { display: none; }
+.portada__que { font-size: 13px; line-height: 1.5; }
+
+/* "See the three alternatives": amanecer de los tres soles, tinta encima. */
+.portada__empezar--soles {
+  background: linear-gradient(100deg, var(--sol-kahoolawe) 0%, var(--sol-haena) 52%, var(--sol-punana) 100%);
+  color: var(--tinta);
+  box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--sol-punana) 85%, transparent), var(--sombra-s);
+}
+
+.portada__empezar--soles:hover,
+.portada__empezar--soles:focus-visible { color: var(--tinta); }
+
+/* --- Pantallas estrechas --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .portada__cabeza {
+    top: var(--e-3);
+    left: var(--e-3);
+    right: var(--e-3);
+    width: auto;
+    transform: none;
+    max-height: 55vh;
+  }
+  #nube { inset: 11rem 0 0 0; }                 /* bajo banda y panel */
+  .portada__banda { flex-wrap: wrap; gap: var(--e-3); padding-block: .6rem; }
+  .portada__subtitulo, .portada__linea2 { display: none; }
+  .portada__logos img { height: 1.9rem; }
+  .portada__cabeza { top: auto; bottom: var(--e-3); transform: none; max-height: 44vh; }
+}
+
+@media (max-height: 960px) {
+  .portada__como { display: none; }   /* el panel cabe entero a 1600x900 */
+}
+
+@media (max-height: 640px) {
+  .portada__acto-sub { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portada__acto, .portada__empezar, .portada__alt { transition: none; }
+  .portada__alt:hover { translate: none; }
+  .portada__alt:hover .portada__alt-sol::before { animation: none; }
+  .portada__acto:hover { transform: none; }
+  .portada__empezar:hover { transform: none; }
+}
+
+@media print {
+  #portada { display: none !important; }
+}

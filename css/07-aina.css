@@ -1,0 +1,162 @@
+@charset "UTF-8";
+/* =============================================================================
+   07-aina.css  ·  la atmosfera del atlas
+   -----------------------------------------------------------------------------
+   V2. Antes este archivo volvia la noche "calida"; ahora pinta el DIA del
+   atlas. Tres cosas, y las tres cuentan historia:
+
+   1. CADA ACTO TIENE SU LUZ. El lavado de color de la pagina cambia con el
+      racimo (moku) de la seccion abierta:
+        origin        · amanecer de laguna (aguas palidas)
+        dispossession · calor de canaveral (oro seco)
+        damage        · ceniza y atardecer apagado
+        puuhonua      · amanecer nuevo (verde y oro)
+      El lector lo nota sin leerlo: la historia se oscurece y vuelve a abrir.
+
+   2. HORIZONTE PINTADO en la lamina de portada de cada seccion: dos
+      cordilleras en silueta (color de la isla, lavado), un sol de curcuma y
+      el mar abajo. Es el estilo de cartel de los anos 30 que ya vive en los
+      menus de Matson de la seccion 7 — sin tiki y sin postal: paisaje.
+
+   3. GRANO DE PAPEL en todo el lector, un punto mas presente que antes.
+
+   Tecnica: las siluetas van como mask-image y toman su color por token, igual
+   que el kapa: aqui no hay un hex quemado dentro de ningun SVG.
+   ========================================================================== */
+
+:root {
+  /* Los lavados por acto. Arriba el cielo del acto, abajo siempre el papel. */
+  --lavado-origin: #D8E9DD;
+  --lavado-dispossession: #F0DCA8;
+  --lavado-damage: #E7D0BE;
+  --lavado-puuhonua: #D6E6CE;
+  --lavado-centro: #E3E3CF;
+
+  /* Las dos cordilleras, como mascaras repetibles. */
+  --sierra-lejana: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='120' viewBox='0 0 600 120' preserveAspectRatio='none'><path d='M0 120 L0 72 Q 50 38 110 58 Q 150 70 200 46 Q 250 20 310 50 Q 360 72 420 40 Q 470 16 530 44 Q 570 58 600 48 L600 120 Z' fill='black'/></svg>");
+  --sierra-cercana: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='90' viewBox='0 0 520 90' preserveAspectRatio='none'><path d='M0 90 L0 60 Q 70 26 140 54 Q 200 76 270 42 Q 330 14 400 50 Q 460 78 520 56 L520 90 Z' fill='black'/></svg>");
+}
+
+/* =============================================================================
+   1 · LA LUZ DE CADA ACTO
+   El lavado entra por arriba del lector y muere en el papel. Transicion
+   larga: cambiar de acto se siente como cambiar la hora del dia.
+   ========================================================================== */
+
+#lector {
+  background:
+    linear-gradient(to bottom, var(--lavado, var(--lavado-centro)) 0%, transparent 42%),
+    var(--lava-0);
+  transition: background var(--dur-lenta) var(--curva);
+}
+
+body[data-moku="origin"]        { --lavado: var(--lavado-origin); }
+body[data-moku="dispossession"] { --lavado: var(--lavado-dispossession); }
+body[data-moku="damage"]        { --lavado: var(--lavado-damage); }
+body[data-moku="puuhonua"]      { --lavado: var(--lavado-puuhonua); }
+body[data-moku="centro"]        { --lavado: var(--lavado-centro); }
+
+/* =============================================================================
+   2 · EL HORIZONTE PINTADO DE LA LAMINA DE PORTADA
+   Dos siluetas de cordillera al pie de la diapositiva, el sol de curcuma
+   arriba a la derecha, y una banda de mar. Todo detras del texto.
+   ========================================================================== */
+
+.diapo--portada {
+  isolation: isolate;
+  background:
+    /* el sol */
+    radial-gradient(closest-side at 82% 22%, var(--acento-calido) 0 4.5%, transparent 5.2%),
+    radial-gradient(closest-side at 82% 22%, rgba(174, 106, 12, .18) 0 9%, transparent 16%),
+    /* el cielo del acto */
+    linear-gradient(to bottom, var(--lavado, var(--lavado-centro)) 0%, transparent 56%),
+    /* el mar, abajo */
+    linear-gradient(to top, var(--laguna) 0%, rgba(127, 196, 191, .35) 7%, transparent 13%);
+}
+
+/* La cordillera lejana: color de la isla, lavado. */
+.diapo--portada::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 9%;
+  height: clamp(5rem, 16vh, 9rem);
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--isla-d, var(--isla, var(--oceano)));
+  opacity: .5;
+  -webkit-mask-image: var(--sierra-lejana);
+  mask-image: var(--sierra-lejana);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: min(90rem, 140vw) 100%;
+  mask-size: min(90rem, 140vw) 100%;
+  -webkit-mask-position: 24% bottom;
+  mask-position: 24% bottom;
+}
+
+/* La cercana: mas honda, en tinta de la isla. */
+.diapo--portada::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 6%;
+  height: clamp(3.4rem, 11vh, 6rem);
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--isla-t, var(--oceano-profundo));
+  opacity: .34;
+  -webkit-mask-image: var(--sierra-cercana);
+  mask-image: var(--sierra-cercana);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: min(70rem, 120vw) 100%;
+  mask-size: min(70rem, 120vw) 100%;
+  -webkit-mask-position: 68% bottom;
+  mask-position: 68% bottom;
+}
+
+/* El texto de la portada va por delante del paisaje. */
+.diapo--portada .diapo__centro { position: relative; z-index: 1; }
+
+/* =============================================================================
+   3 · EL GRANO DEL PAPEL
+   ========================================================================== */
+
+#lector::before {
+  background-color: var(--tinta);
+  opacity: 0.035;
+}
+
+/* =============================================================================
+   RETOQUES DE CROMADO SOBRE PAPEL
+   ========================================================================== */
+
+/* Numero de seccion y subtitulo: la isla como TINTA, no como pigmento. */
+.seccion__n { color: var(--isla-t, var(--acento)); }
+.seccion__subtitulo { color: var(--isla-t, var(--acento)); }
+.ficha__rotulo { color: var(--isla-t, var(--acento)); }
+.vinculo__rotulo { color: var(--isla-t, var(--acento)); }
+.enlaces__n { color: var(--isla-t, var(--acento)); }
+.nota-ref a { color: var(--isla-t, var(--acento)); }
+
+/* Las cajas: papel un punto mas hondo, nunca gris. */
+.ficha__campo,
+.cifra,
+.vinculo,
+.enlaces__nodo {
+  background: linear-gradient(to bottom, var(--lava-1), var(--lava-0));
+}
+
+/* El boton de volver. */
+#volver .okina { color: var(--acento-calido); }
+#volver:hover,
+#volver:focus-visible { border-color: var(--acento-calido); }
+
+/* =============================================================================
+   IMPRESION
+   ========================================================================== */
+
+@media print {
+  .diapo--portada { background: none; }
+  .diapo--portada::before,
+  .diapo--portada::after { display: none !important; }
+}

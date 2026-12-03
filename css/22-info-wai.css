@@ -1,0 +1,793 @@
+@charset "UTF-8";
+/* =============================================================================
+   22-info-wai.css · infografia del capitulo 08 "The water taken" (.info--wai)
+   Un mapa pintado de Maui a la izquierda y una ficha de lectura a la derecha.
+   Solo tokens de 00-tokens.css; sombras con rgba().
+   ========================================================================== */
+
+.info--wai {
+  --wai-acento: var(--isla-maui-t);
+  --wai-agua: var(--mar-atlas-hondo);
+  --zanja-e: 9;
+  --isla: 1;
+  --pines: 1;
+  --u: 1;
+}
+
+.info--wai .info__lema { max-width: 64ch; }
+
+/* --- reparto: mapa + ficha --------------------------------------------------- */
+.info--wai .wai-lienzo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(236px, 1fr);
+  gap: clamp(10px, 1.1vw, 16px);
+  min-height: 0;
+}
+
+/* --- el mapa: mar pintado -------------------------------------------------------- */
+.info--wai .wai-mapa {
+  position: relative;
+  min-height: 0;
+  border-radius: var(--r-l);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 38% 42%, var(--plataforma) 0%, rgba(196, 232, 236, 0) 55%),
+    radial-gradient(90% 80% at 80% 90%, rgba(27, 87, 124, 0.55), rgba(27, 87, 124, 0) 70%),
+    linear-gradient(160deg, var(--laguna) 0%, var(--mar-atlas) 55%, var(--mar-atlas-hondo) 100%);
+  box-shadow: inset 0 0 0 1px rgba(14, 74, 96, 0.25), inset 0 10px 40px rgba(14, 74, 96, 0.25), var(--sombra-m);
+}
+.info--wai .wai-mapa::after {
+  /* vineta de papel sobre el mar */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 60px rgba(27, 18, 10, 0.18);
+}
+.info--wai .wai-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.info--wai .wai-pista {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(253, 248, 234, 0.88);
+  color: var(--tinta-suave);
+  font: 600 11px/1.2 var(--fuente-dato);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  transition: opacity var(--dur-lenta) var(--curva);
+  animation: wai-respira 2.6s var(--curva) infinite alternate;
+}
+.info--wai.es-tocado .wai-pista { opacity: 0; animation: none; }
+
+/* --- la isla ------------------------------------------------------------------------ */
+.info--wai .wai-isla { opacity: var(--isla); }
+.info--wai .wai-mar path {
+  fill: none;
+  stroke: var(--espuma);
+  stroke-width: 1;
+  opacity: 0.18;
+}
+.info--wai .wai-plataforma {
+  fill: none;
+  stroke: var(--plataforma);
+  stroke-width: 26;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+.info--wai .wai-orilla {
+  fill: none;
+  stroke: var(--arena-costa);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+.info--wai .wai-tierra {
+  fill: var(--relieve-1);
+  stroke: var(--lava-5);
+  stroke-width: 1.2;
+  filter: drop-shadow(0 6px 8px rgba(14, 74, 96, 0.35));
+}
+.info--wai .wai-relieve--1 { fill: var(--relieve-2); }
+.info--wai .wai-relieve--2 { fill: var(--relieve-3); }
+.info--wai .wai-relieve--3 { fill: var(--relieve-4); }
+.info--wai .wai-relieve--4 { fill: var(--relieve-5); }
+.info--wai .wai-relieve--5 { fill: var(--relieve-6); }
+.info--wai .wai-nivel ellipse {
+  fill: none;
+  stroke: var(--espuma);
+  stroke-width: 0.8;
+  opacity: 0.35;
+}
+.info--wai .wai-llanura {
+  fill: url(#wai-cana);
+  stroke: var(--lava-5);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 3;
+  opacity: 0.9;
+}
+.info--wai .wai-cana-linea { stroke: var(--lava-4); stroke-width: 2.4; }
+.info--wai .wai-grano { opacity: 0.2; mix-blend-mode: multiply; }
+
+/* --- rotulos del mapa: tamano fijo en pantalla gracias a --u ------------------------- */
+.info--wai .wai-et {
+  font-family: var(--fuente-dato);
+  font-size: calc(var(--u) * 11.5px);
+  fill: var(--tinta);
+  paint-order: stroke;
+  stroke: var(--espuma);
+  stroke-width: calc(var(--u) * 3px);
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.info--wai .wai-et--isla {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: calc(var(--u) * 30px);
+  letter-spacing: 0.3em;
+  fill: var(--espuma);
+  stroke: none;
+  opacity: 0.7;
+}
+.info--wai .wai-et--pin {
+  font-weight: 700;
+  font-size: calc(var(--u) * 12px);
+  letter-spacing: 0.02em;
+  opacity: var(--pines);
+}
+.info--wai .wai-et--cauce { font-size: calc(var(--u) * 10.5px); font-style: italic; opacity: 0; transition: opacity var(--dur-media); }
+.info--wai[data-modo="a"] .wai-et--cauce { opacity: 0.95; }
+.info--wai .wai-et--marca {
+  font-family: var(--fuente-titulo);
+  font-size: calc(var(--u) * 15px);
+  font-weight: 600;
+  fill: var(--wai-acento);
+}
+.info--wai .wai-et--vol {
+  font-family: var(--fuente-titulo);
+  font-size: calc(var(--u) * 19px);
+  font-weight: 700;
+  fill: var(--wai-agua);
+}
+.info--wai .wai-et--nota {
+  font-size: calc(var(--u) * 10px);
+  font-style: italic;
+  fill: var(--tinta-suave);
+  opacity: 0;
+  transition: opacity var(--dur-media);
+}
+
+/* --- capas por modo ------------------------------------------------------------------- */
+.info--wai .wai-capa,
+.info--wai .wai-et--isla { transition: opacity var(--dur-lenta) var(--curva); }
+.info--wai[data-modo="a"] .wai-capa--b { opacity: 0.35; }
+.info--wai[data-modo="a"] .wai-capa--c { opacity: 0.45; }
+.info--wai[data-modo="b"] .wai-capa--a { opacity: 0.35; }
+.info--wai[data-modo="b"] .wai-capa--c { opacity: 0.4; }
+.info--wai[data-modo="c"] .wai-capa--a { opacity: 0.3; }
+.info--wai[data-modo="c"] .wai-capa--b { opacity: 0.3; }
+.info--wai:not([data-modo="b"]) .wai-et--isla,
+.info--wai:not([data-modo="a"]) .wai-et--marca,
+.info--wai:not([data-modo="b"]) .wai-et--vol { opacity: 0; }
+
+/* --- a · Na Wai ʻEha ------------------------------------------------------------------- */
+.info--wai .wai-dibuja { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.info--wai .wai-cauce__alto {
+  fill: none;
+  stroke: var(--wai-agua);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.info--wai .wai-cauce__bajo-fondo {
+  fill: none;
+  stroke: var(--lava-3);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.info--wai .wai-cauce__bajo {
+  fill: none;
+  stroke: var(--lava-5);
+  stroke-width: 1.4;
+  stroke-dasharray: 1.5 4;
+  stroke-linecap: round;
+  transition: stroke var(--dur-media), stroke-width var(--dur-media);
+}
+.info--wai .wai-cauce__toque {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+  cursor: help;
+}
+.info--wai .wai-toma {
+  fill: var(--espuma);
+  stroke: var(--wai-agua);
+  stroke-width: 1.4;
+}
+/* 2024 y 2026: restauracion ordenada, sin cifra publicada */
+.info--wai[data-paso="2"] .wai-cauce__bajo,
+.info--wai[data-paso="3"] .wai-cauce__bajo {
+  stroke: var(--laguna);
+  stroke-width: 2.6;
+  stroke-dasharray: 5 4;
+  animation: wai-corre 1.6s linear infinite;
+}
+/* 2026: tramos de ʻIao y Waikapu, secos */
+.info--wai[data-paso="3"] .wai-cauce--seco .wai-cauce__bajo {
+  stroke: var(--alerta);
+  stroke-width: 2.2;
+  stroke-dasharray: 2 3.5;
+  animation: none;
+}
+.info--wai .wai-cauce.es-foco .wai-cauce__alto { stroke-width: 4.2; }
+.info--wai .wai-cauce.es-foco .wai-et--cauce { font-weight: 700; opacity: 1; }
+
+.info--wai .wai-zanja-o-fondo,
+.info--wai .wai-zanja-e-fondo {
+  fill: none;
+  stroke: var(--tierra-roja);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.45;
+}
+.info--wai .wai-zanja-o-fondo { stroke-width: 6.5; }
+.info--wai .wai-zanja-o,
+.info--wai .wai-zanja-e {
+  fill: none;
+  stroke: var(--oceano);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.info--wai .wai-zanja-o { stroke-width: 3.6; transition: stroke-width var(--dur-lenta) var(--curva); }
+.info--wai[data-paso="2"] .wai-zanja-o,
+.info--wai[data-paso="3"] .wai-zanja-o { stroke-width: 2.4; }
+.info--wai .wai-zanja-o-flujo,
+.info--wai .wai-zanja-e-flujo {
+  fill: none;
+  stroke: var(--espuma);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+  opacity: 0;
+}
+.info--wai.es-fluye .wai-zanja-o-flujo,
+.info--wai.es-fluye .wai-zanja-e-flujo { opacity: 0.9; animation: wai-corre 1.1s linear infinite; }
+
+.info--wai .wai-molino rect { fill: var(--tinta-tenue); }
+.info--wai .wai-molino__tacha { stroke: var(--alerta); stroke-width: 2.4; stroke-linecap: round; }
+.info--wai .wai-molino { opacity: 0.55; transition: opacity var(--dur-media); }
+.info--wai[data-paso="0"] .wai-molino { opacity: 1; }
+
+/* --- b · East Maui ---------------------------------------------------------------------- */
+.info--wai .wai-cauce-e {
+  fill: none;
+  stroke: var(--wai-agua);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.info--wai .wai-zanja-e-fondo { stroke-width: calc(var(--zanja-e) * 1px + 4px); transition: stroke-width var(--dur-lenta) var(--curva); }
+.info--wai .wai-zanja-e { stroke-width: calc(var(--zanja-e) * 1px); transition: stroke-width var(--dur-lenta) var(--curva); opacity: 0.92; }
+
+/* --- c · Lahaina ------------------------------------------------------------------------- */
+.info--wai .wai-fuego {
+  fill: url(#wai-fuego);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wai-arde 2.4s ease-in-out infinite alternate;
+}
+.info--wai .wai-fuego-0 { stop-color: var(--sol-haena); stop-opacity: 0.95; }
+.info--wai .wai-fuego-1 { stop-color: var(--alerta); stop-opacity: 0.55; }
+.info--wai .wai-fuego-2 { stop-color: var(--alerta); stop-opacity: 0; }
+
+.info--wai .wai-canal {
+  fill: none;
+  stroke: var(--oceano);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity var(--dur-media);
+}
+.info--wai .wai-parcela__fondo { fill: var(--acento-calido); opacity: 0.18; }
+.info--wai .wai-hierba path {
+  fill: none;
+  stroke: var(--verde-wao);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.55;
+  transition: opacity var(--dur-media), stroke var(--dur-media);
+}
+.info--wai .wai-tacha path {
+  stroke: var(--alerta);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity var(--dur-media);
+}
+.info--wai[data-modo="c"][data-lectura="agua"] .wai-canal { opacity: 0.95; animation: wai-corre 1.6s linear infinite; }
+.info--wai[data-modo="c"][data-lectura="agua"] .wai-et--canal { opacity: 1; }
+.info--wai[data-modo="c"][data-lectura="pasto"] .wai-hierba path { stroke: var(--acento-calido); opacity: 1; stroke-width: 1.6; }
+.info--wai[data-modo="c"][data-lectura="pasto"] .wai-parcela__fondo { opacity: 0.4; }
+.info--wai[data-modo="c"][data-lectura="pasto"] .wai-et--parcela,
+.info--wai[data-modo="c"][data-lectura="descarte"] .wai-et--parcela { opacity: 1; }
+.info--wai[data-modo="c"][data-lectura="descarte"] .wai-hierba path { opacity: 0.25; }
+.info--wai[data-modo="c"][data-lectura="descarte"] .wai-tacha path { opacity: 0.9; }
+
+/* --- chinchetas ---------------------------------------------------------------------------- */
+.info--wai .wai-pin { cursor: pointer; opacity: var(--pines); outline: none; }
+.info--wai .wai-pin__punto {
+  r: calc(var(--u) * 5.5px);
+  fill: var(--espuma);
+  stroke: var(--wai-acento);
+  stroke-width: calc(var(--u) * 2.4px);
+  transition: fill var(--dur-rapida);
+}
+.info--wai .wai-pin__onda {
+  r: calc(var(--u) * 9px);
+  fill: none;
+  stroke: var(--wai-acento);
+  stroke-width: calc(var(--u) * 1.4px);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wai-onda 2.2s var(--curva) infinite;
+}
+.info--wai .wai-pin.es-activo .wai-pin__punto { fill: var(--wai-acento); }
+.info--wai .wai-pin.es-activo .wai-pin__onda { animation: none; opacity: 0; }
+.info--wai .wai-pin:hover .wai-pin__punto,
+.info--wai .wai-pin:focus-visible .wai-pin__punto { fill: var(--isla-maui-d); }
+.info--wai .wai-pin:focus-visible .wai-et--pin { text-decoration: underline; }
+
+/* --- globo de los cauces ----------------------------------------------------------------- */
+.info--wai .wai-tip {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 8px));
+  padding: 5px 10px;
+  border-radius: var(--r-s);
+  background: var(--tinta);
+  color: var(--espuma);
+  font: 12px/1.3 var(--fuente-dato);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(27, 18, 10, 0.3);
+}
+.info--wai .wai-tip span { display: block; color: var(--isla-hawaii-d); font-size: 11px; }
+
+/* --- la ficha --------------------------------------------------------------------------- */
+.info--wai .wai-ficha {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(8px, 1vh, 12px);
+  padding: clamp(10px, 1.2vw, 16px);
+  border-radius: var(--r-l);
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(226, 169, 197, 0.25), rgba(226, 169, 197, 0) 60%),
+    var(--espuma);
+  border: 1px solid var(--borde);
+  box-shadow: var(--sombra-s);
+  overflow: hidden;
+  font-size: clamp(11.5px, 0.42vw + 6px, 13.5px);
+  line-height: 1.42;
+}
+
+.info--wai .wai-pests {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--lava-1);
+  box-shadow: inset 0 1px 2px rgba(92, 61, 24, 0.18);
+}
+.info--wai .wai-pest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta-suave);
+  font: 600 clamp(10.5px, 0.3vw + 6.5px, 12.5px)/1.1 var(--fuente-dato);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-media) var(--curva), color var(--dur-media);
+}
+.info--wai .wai-pest__n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 0.85em;
+}
+.info--wai .wai-pest:hover { background: rgba(226, 169, 197, 0.35); color: var(--tinta); }
+.info--wai .wai-pest[aria-selected="true"] {
+  background: var(--wai-acento);
+  color: var(--espuma);
+  box-shadow: 0 2px 6px rgba(160, 58, 108, 0.35);
+}
+.info--wai .wai-pest:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+
+.info--wai .wai-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1vh, 10px);
+  animation: wai-entra var(--dur-lenta) var(--curva);
+}
+.info--wai .wai-panel[hidden] { display: none; }
+
+.info--wai .wai-kicker {
+  margin: 0;
+  font: 700 0.78em/1.3 var(--fuente-dato);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wai-acento);
+}
+.info--wai .wai-unidad { color: var(--tinta-tenue); letter-spacing: 0.04em; }
+
+/* los cuatro cauces como etiquetas */
+.info--wai .wai-cauces { display: flex; flex-wrap: wrap; gap: 4px; }
+.info--wai .wai-cauces span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(27, 87, 124, 0.35);
+  color: var(--wai-agua);
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: 1.04em;
+  cursor: help;
+  transition: background var(--dur-rapida);
+}
+.info--wai .wai-cauces span.es-foco { background: var(--plataforma); }
+
+/* la cronologia, vertical: cada fecha cambia el mapa */
+.info--wai .wai-crono {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+.info--wai .wai-crono__riel {
+  position: absolute;
+  left: 10px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  background: var(--lava-3);
+  z-index: 0;
+}
+.info--wai .wai-crono__avance {
+  position: absolute;
+  inset: 0;
+  background: var(--wai-acento);
+  transform-origin: top;
+  transform: scaleY(var(--p, 1));
+  transition: transform var(--dur-lenta) var(--curva);
+}
+.info--wai .wai-paso {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-areas: "punto anio" ". txt";
+  column-gap: 8px;
+  align-items: center;
+  padding: 4px 8px 5px 0;
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-media), color var(--dur-media);
+}
+.info--wai .wai-paso:hover { background: var(--lava-0); color: var(--tinta); }
+.info--wai .wai-paso__punto {
+  grid-area: punto;
+  justify-self: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--espuma);
+  border: 2px solid var(--lava-4);
+  transition: transform var(--dur-media) var(--curva), background var(--dur-media), border-color var(--dur-media);
+}
+.info--wai .wai-paso--clave .wai-paso__punto { border-color: var(--wai-acento); }
+.info--wai .wai-paso.es-pasado .wai-paso__punto { background: var(--wai-acento); border-color: var(--wai-acento); }
+.info--wai .wai-paso.es-activo { background: var(--lava-0); color: var(--tinta); box-shadow: inset 3px 0 0 var(--wai-acento); }
+.info--wai .wai-paso.es-activo .wai-paso__punto {
+  background: var(--wai-acento);
+  border-color: var(--wai-acento);
+  transform: scale(1.3);
+  box-shadow: 0 0 0 4px rgba(201, 85, 141, 0.25);
+}
+.info--wai .wai-paso__anio { grid-area: anio; font: 700 1.06em/1.15 var(--fuente-titulo); color: var(--tinta); }
+.info--wai .wai-paso.es-activo .wai-paso__anio { color: var(--wai-acento); }
+.info--wai .wai-paso__txt { grid-area: txt; font-size: 0.9em; line-height: 1.33; }
+.info--wai .wai-paso:not(.es-activo) .wai-paso__txt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.info--wai .wai-paso:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+
+.info--wai .wai-detalle {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-m);
+  background: var(--lava-0);
+  border-left: 3px solid var(--wai-acento);
+  color: var(--tinta);
+  min-height: 4.4em;
+}
+.info--wai .wai-detalle b { font-family: var(--fuente-titulo); font-size: 1.1em; }
+
+.info--wai .wai-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8em;
+  line-height: 1.3;
+  color: var(--tinta-suave);
+}
+.info--wai .wai-leyenda li { display: inline-flex; align-items: center; gap: 5px; }
+.info--wai .wai-sw { display: inline-block; width: 20px; height: 0; border-top: 3px solid var(--oceano); }
+.info--wai .wai-sw--orden { border-top: 3px dashed var(--laguna); }
+.info--wai .wai-sw--seco { border-top: 3px dotted var(--alerta); }
+
+.info--wai .wai-aviso {
+  margin: auto 0 0;
+  padding-top: 6px;
+  border-top: 1px dashed var(--borde);
+  font-size: 0.82em;
+  line-height: 1.35;
+  color: var(--tinta-suave);
+}
+.info--wai .wai-aviso::before {
+  content: "!";
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--alerta);
+  color: var(--espuma);
+  font-weight: 700;
+  font-size: 0.85em;
+}
+
+/* b · barras de volumen */
+.info--wai .wai-barras { display: grid; gap: 6px; }
+.info--wai .wai-barra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "et v" "pista pista";
+  gap: 3px 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-m);
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-media), border-color var(--dur-media);
+}
+.info--wai .wai-barra:hover { background: var(--lava-0); }
+.info--wai .wai-barra.es-activo { background: var(--lava-0); border-color: rgba(30, 127, 142, 0.45); }
+.info--wai .wai-barra:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.info--wai .wai-barra__et { grid-area: et; font-size: 0.9em; color: var(--tinta-suave); line-height: 1.25; }
+.info--wai .wai-barra__v { grid-area: v; font: 700 1.25em/1 var(--fuente-titulo); color: var(--wai-agua); align-self: end; }
+.info--wai .wai-barra__pista {
+  grid-area: pista;
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--lava-1);
+  overflow: hidden;
+}
+.info--wai .wai-barra__lleno {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--oceano), var(--mar-atlas));
+  opacity: 0.55;
+  transition: opacity var(--dur-media);
+}
+.info--wai .wai-barra.es-activo .wai-barra__lleno { opacity: 1; animation: wai-crece var(--dur-lenta) var(--curva); }
+.info--wai .wai-barra__com {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--c);
+  background: repeating-linear-gradient(-45deg, rgba(253, 248, 234, 0.55) 0 3px, rgba(253, 248, 234, 0) 3px 7px);
+}
+.info--wai .wai-vista { margin: 0; font-size: 0.9em; color: var(--tinta-suave); font-style: italic; }
+
+/* c · Lahaina */
+.info--wai .wai-pregunta {
+  margin: 0;
+  font: 600 1.42em/1.15 var(--fuente-titulo);
+  color: var(--tinta);
+}
+.info--wai .wai-cadena {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 14px;
+  list-style: none;
+  border-left: 2px solid var(--lava-3);
+  font-size: 0.9em;
+  color: var(--tinta-suave);
+}
+.info--wai .wai-cadena li { position: relative; }
+.info--wai .wai-cadena li::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 0.45em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lava-4);
+}
+.info--wai .wai-cadena li:last-child::before { background: var(--alerta); }
+.info--wai .wai-cadena b { color: var(--tinta); margin-right: 4px; }
+.info--wai .wai-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.info--wai .wai-chip {
+  padding: 5px 11px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--lava-0);
+  color: var(--tinta);
+  font: 600 0.92em/1.1 var(--fuente-dato);
+  cursor: pointer;
+  transition: background var(--dur-media), color var(--dur-media), transform var(--dur-rapida);
+}
+.info--wai .wai-chip:hover { transform: translateY(-1px); }
+.info--wai .wai-chip--agua.es-activo { background: var(--oceano); color: var(--espuma); border-color: var(--oceano); }
+.info--wai .wai-chip--pasto.es-activo { background: var(--acento-calido); color: var(--espuma); border-color: var(--acento-calido); }
+.info--wai .wai-chip--descarte.es-activo { background: var(--tinta-suave); color: var(--espuma); border-color: var(--tinta-suave); }
+.info--wai .wai-chip:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.info--wai .wai-lectura {
+  margin: 0;
+  font-size: 1em;
+  border: 0;
+  max-width: none;
+  quotes: none;
+  padding: 8px 12px;
+  border-radius: var(--r-m);
+  background: var(--lava-0);
+  position: relative;
+  animation: wai-entra var(--dur-media) var(--curva);
+}
+.info--wai .wai-lectura::before,
+.info--wai .wai-lectura::after { content: none; }
+.info--wai .wai-lectura p { margin: 0; font: italic clamp(14px, 0.45vw + 8.5px, 17px)/1.3 var(--fuente-titulo); color: var(--tinta); }
+.info--wai .wai-lectura cite { display: block; margin-top: 4px; font-style: normal; font-size: 0.84em; color: var(--tinta-suave); }
+.info--wai .wai-lectura cite::before { content: "· "; }
+.info--wai .wai-cierre {
+  margin: auto 0 0;
+  padding-top: 6px;
+  border-top: 1px dashed var(--borde);
+  font-size: 0.86em;
+  color: var(--tinta-suave);
+}
+
+/* la cuenta que se movio tres veces */
+.info--wai .wai-cuenta { display: grid; gap: 4px; }
+.info--wai .wai-cuenta__nota { margin: 0; font-size: 0.8em; line-height: 1.3; color: var(--tinta-suave); }
+.info--wai .wai-cuenta__serie {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.info--wai .wai-cuenta__serie li {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  padding: 0 6px 0 0;
+}
+.info--wai .wai-cuenta__serie li + li { padding-left: 14px; }
+.info--wai .wai-cuenta__serie li + li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  border: 5px solid transparent;
+  border-left-color: var(--lava-4);
+}
+.info--wai .wai-cuenta__serie b {
+  font: 700 1.5em/1 var(--fuente-titulo);
+  color: var(--tinta-tenue);
+  text-decoration: line-through;
+  text-decoration-color: rgba(185, 58, 40, 0.6);
+}
+.info--wai .wai-cuenta__serie li.es-ultimo b { color: var(--alerta); text-decoration: none; }
+.info--wai .wai-cuenta__serie span { font-size: 0.74em; line-height: 1.2; color: var(--tinta-suave); }
+
+/* --- movimiento ----------------------------------------------------------------------- */
+@keyframes wai-corre { to { stroke-dashoffset: -22; } }
+@keyframes wai-onda { 0% { scale: 0.8; opacity: 0.9; } 100% { scale: 2.1; opacity: 0; } }
+@keyframes wai-arde { from { scale: 0.85; opacity: 0.75; } to { scale: 1.15; opacity: 1; } }
+@keyframes wai-entra { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes wai-crece { from { width: 0; } }
+@keyframes wai-respira { from { opacity: 0.75; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .info--wai *,
+  .info--wai *::before { animation: none !important; transition: none !important; }
+}
+
+/* --- pantalla estrecha: se apila ---------------------------------------------------------- */
+@media (max-width: 900px) {
+  .info--wai .wai-lienzo { grid-template-columns: 1fr; }
+  .info--wai .wai-mapa { aspect-ratio: 4 / 3; }
+  .info--wai .wai-ficha { overflow: visible; }
+}
+
+/* --- ventanas bajas: se recoge la frase de cierre de Lahaina ------------------------------ */
+@media (min-width: 901px) and (max-height: 800px) {
+  .info--wai .wai-cierre { display: none; }
+  .info--wai .wai-cuenta { margin-top: auto; }
+}
+@media (min-width: 901px) and (min-height: 801px) {
+  .info--wai .wai-paso:not(.es-activo) .wai-paso__txt { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  .info--wai .wai-crono { gap: 6px; }
+}
+
+/* movimiento reducido pedido desde el visor (ctx.reducido), no solo desde el sistema */
+.info--wai.es-reducido *,
+.info--wai.es-reducido *::before { animation: none !important; transition: none !important; }
+
+/* --- revision dic-2026: pie en una linea y sin huecos en la ficha ----------------------- */
+.info--wai .info__pie { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info--wai .wai-paso:not(.es-activo) .wai-paso__txt { -webkit-line-clamp: 3; }
+
+/* el elemento central de cada panel se queda con el aire sobrante, en vez de
+   dejar medio panel vacio en ventanas altas */
+.info--wai .wai-crono { flex: 1 1 auto; align-content: space-between; max-height: 26em; }
+.info--wai .wai-barras { flex: 1 1 auto; align-content: center; gap: clamp(6px, 2.2vh, 22px); }
+.info--wai .wai-panel[data-panel="c"] .wai-lectura {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (min-width: 901px) and (min-height: 801px) {
+  .info--wai .wai-paso__anio { font-size: 1.25em; }
+  .info--wai .wai-paso__txt { font-size: 0.98em; }
+  .info--wai .wai-barra { padding: 10px 10px; gap: 6px 8px; }
+  .info--wai .wai-barra__et { font-size: 1em; }
+  .info--wai .wai-barra__v { font-size: 1.6em; }
+  .info--wai .wai-barra__pista { height: 20px; }
+  .info--wai .wai-detalle { font-size: 1.05em; }
+  .info--wai .wai-pregunta { font-size: 1.7em; }
+  .info--wai .wai-lectura p { font-size: 20px; line-height: 1.35; }
+  .info--wai .wai-cuenta__serie b { font-size: 2em; }
+}

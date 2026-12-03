@@ -1,0 +1,343 @@
+@charset "UTF-8";
+/* =============================================================================
+   03-maquetacion.css
+   -----------------------------------------------------------------------------
+   Los dos estados del visor y como se va de uno a otro.
+
+     body[data-estado="nube"]     la constelacion ocupa la pantalla
+     body[data-estado="lectura"]  una seccion abierta encima
+
+   No hay paginas: hay un solo documento que cambia de estado. Por eso la
+   transicion puede ser continua, y por eso volver a la nube devuelve al lector
+   al mismo sitio del que salio en vez de recargar nada.
+   ========================================================================== */
+
+/* --- El escenario --------------------------------------------------------- */
+
+#escenario {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* --- La nube -------------------------------------------------------------- */
+
+/* La constelacion no ocupa toda la pantalla: vive en la banda central, entre el
+   titulo y la leyenda. Si llega hasta arriba, los nodos se cruzan con el texto
+   de portada y las dos cosas se estorban. */
+#nube {
+  position: absolute;
+  inset: clamp(9rem, 22vh, 13rem) 0 clamp(7rem, 18vh, 10rem);
+  transition:
+    opacity var(--dur-lenta) var(--curva),
+    transform var(--dur-lenta) var(--curva),
+    filter var(--dur-lenta) var(--curva);
+}
+
+/* Al abrir una seccion la nube no se destruye: se aleja y se desenfoca detras.
+   Sigue viva, sigue girando muy despacio, y el lector nota que no se ha ido a
+   otro sitio sino que ha entrado en un punto de un mismo espacio. */
+body[data-estado="lectura"] #nube {
+  opacity: 0.1;
+  transform: scale(1.22);
+  filter: blur(7px) saturate(0.6);
+  pointer-events: none;
+}
+
+/* --- La portada -----------------------------------------------------------
+   Enmarca la constelacion: el titulo arriba, la ayuda y la leyenda de racimos
+   abajo, y el centro libre para que la nube respire. No es una pantalla previa
+   que haya que despachar: es parte del mismo espacio, y por eso se desvanece
+   en lugar de desaparecer. -------------------------------------------------- */
+
+#portada {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(var(--e-4), 5vh, var(--e-6)) var(--e-4);
+  pointer-events: none;           /* la nube de debajo sigue recibiendo el raton */
+  text-align: center;
+  transition: opacity var(--dur-media) var(--curva);
+}
+
+body[data-estado="lectura"] #portada { opacity: 0; }
+
+.portada__cabeza { max-width: 46rem; margin-inline: auto; }
+
+.portada__curso {
+  margin: 0 0 var(--e-3);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.portada__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.6rem, 7vw, var(--t-3xl));
+  font-weight: 500;
+  line-height: 1;
+  color: var(--tinta);
+}
+
+.portada__lema {
+  margin: var(--e-2) 0 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-l);
+  font-style: italic;
+  color: var(--acento);
+}
+
+.portada__sub {
+  margin: var(--e-4) auto 0;
+  max-width: 40ch;
+  font-size: var(--t-s);
+  line-height: 1.6;
+  color: var(--tinta-tenue);
+}
+
+.portada__pie { display: grid; gap: var(--e-3); }
+
+.portada__ayuda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e-2) var(--e-4);
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+/* Sin separadores dibujados: al envolverse en dos lineas, un punto absoluto
+   acaba huerfano al principio de la segunda. El hueco ya separa. */
+.portada__ayuda span { white-space: nowrap; }
+
+/* La leyenda de los cuatro racimos. El de los refugios se marca mas fuerte
+   porque vale la mitad de la nota: la jerarquia visual dice lo que el texto
+   no tiene que explicar. */
+.portada__moku {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e-2) var(--e-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  color: var(--tinta-tenue);
+}
+.portada__moku li {
+  padding: 0.25em 0.8em;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-l);
+}
+.portada__moku li[data-moku="puuhonua"] {
+  border-color: var(--acento);
+  color: var(--tinta);
+}
+
+@media (max-height: 640px) {
+  .portada__sub, .portada__moku { display: none; }
+}
+
+/* --- El lector ------------------------------------------------------------ */
+
+#lector {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(120% 80% at 50% -10%, var(--lava-2) 0%, transparent 60%),
+    var(--lava-0);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(2.5rem);
+  transition:
+    opacity var(--dur-media) var(--curva),
+    transform var(--dur-media) var(--curva),
+    visibility 0s linear var(--dur-media);
+}
+
+body[data-estado="lectura"] #lector {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s, 0s, 0s;
+}
+
+#recorrido {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: clamp(var(--e-5), 7vh, var(--e-8)) var(--e-4) var(--e-8);
+}
+
+/* --- Volver a la nube -----------------------------------------------------
+   El control que hace que el visor sea de ida Y VUELTA. Esta siempre en el
+   mismo sitio, nunca se mueve y nunca se esconde al hacer scroll: si el lector
+   tiene que buscar la salida, el recorrido deja de ser libre. ---------------- */
+
+/* `display` gana a `hidden`, asi que hay que decirlo a mano o el boton de
+   salida aparece tambien en la portada, donde no hay de donde salir. */
+#volver[hidden] { display: none !important; }
+
+/* Velo bajo el boton de volver: el texto pasa por debajo al hacer scroll y sin
+   esto se lee encima del rotulo. */
+body[data-estado="lectura"] #escenario::after {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 5.5rem;
+  z-index: 35;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--lava-0) 12%, transparent 100%);
+}
+
+#volver {
+  position: fixed;
+  top: var(--e-3);
+  left: var(--e-3);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-l);
+  background: var(--vidrio);
+  backdrop-filter: blur(10px);
+  color: var(--tinta-suave);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-rapida) var(--curva),
+              border-color var(--dur-rapida) var(--curva),
+              background var(--dur-rapida) var(--curva);
+}
+
+#volver:hover,
+#volver:focus-visible {
+  color: var(--tinta);
+  border-color: var(--acento);
+  background: var(--lava-2);
+}
+
+/* La ʻokina como glifo de retorno. No es un adorno tipografico: es la letra
+   que el visor defiende, y hace de boton de vuelta. */
+#volver .okina {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-l);
+  line-height: 0.6;
+  color: var(--acento);
+  transform: translateY(0.08em);
+}
+
+/* --- El rail mauka-makai -------------------------------------------------- */
+
+#rail {
+  position: fixed;
+  z-index: 30;
+  right: var(--e-3);
+  top: 12vh;
+  bottom: 12vh;
+  width: 3.25rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-media) var(--curva);
+}
+
+body[data-estado="lectura"] #rail { opacity: 1; }
+
+/* --- Avisos y region viva -------------------------------------------------- */
+
+#aviso {
+  position: fixed;
+  inset: auto var(--e-3) var(--e-3) var(--e-3);
+  z-index: 60;
+  max-width: 38rem;
+  margin-inline: auto;
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--alerta);
+  border-radius: var(--r-m);
+  background: var(--lava-1);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-s);
+  line-height: 1.5;
+}
+
+#aviso code {
+  display: inline-block;
+  margin-top: var(--e-1);
+  padding: 0.15em 0.45em;
+  border-radius: var(--r-s);
+  background: var(--lava-3);
+  font-family: var(--fuente-dato);
+  font-variant-numeric: tabular-nums;
+}
+
+.solo-lectores {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Saltar al contenido: lo primero que recibe el foco con Tab. */
+.saltar {
+  position: absolute;
+  left: var(--e-3);
+  top: -4rem;
+  z-index: 70;
+  padding: var(--e-2) var(--e-3);
+  border-radius: var(--r-s);
+  background: var(--acento);
+  color: var(--lava-0);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-s);
+  transition: top var(--dur-rapida) var(--curva);
+}
+.saltar:focus { top: var(--e-3); }
+
+/* --- Movil ---------------------------------------------------------------
+   El rail pasa a ser una barra fina arriba, y el boton de volver se encoge a
+   su glifo: a 375 px cada pixel de ancho es del texto. --------------------- */
+
+@media (max-width: 767px) {
+  #rail {
+    right: 0; left: 0;
+    top: 0; bottom: auto;
+    width: auto;
+    height: 2.5rem;
+  }
+  body[data-estado="lectura"] #volver { top: calc(2.5rem + var(--e-2)); }
+  #volver .texto { display: none; }
+  #recorrido { padding-inline: var(--e-3); }
+}
+
+/* --- Sin movimiento -------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  #nube, #lector, #volver, #rail {
+    transition-duration: 1ms !important;
+  }
+  body[data-estado="lectura"] #nube {
+    transform: none;
+    filter: none;
+  }
+}

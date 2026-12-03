@@ -1,0 +1,278 @@
+@charset "UTF-8";
+/* =============================================================================
+   16-anillo.css  ·  la rueda de cronologia
+   -----------------------------------------------------------------------------
+   Cada carta es una COPIA DE ARCHIVO: papel de kapa crudo con el margen ancho
+   abajo y el año escrito a mano en ese margen, como se rotulaban las copias de
+   los archivos. Cuelgan de un anillo en perspectiva real (preserve-3d): las
+   que esperan, en sepia y fundidas; la que queda de frente recupera el color.
+   El pie de abajo cuenta la carta frontal: año grande a mano, titulo, nota y
+   credito, porque la procedencia es parte del aparato de fuentes.
+   ========================================================================== */
+
+.lamina-anillo {
+  margin: 0;
+  width: 100%;
+  display: grid;
+  gap: clamp(0.3rem, 1.2vh, 0.9rem);
+  justify-items: center;
+}
+
+/* --- Cabecera: titulo serif y la instruccion, a mano ----------------------- */
+
+.anillo-cab { text-align: center; max-width: 60ch; }
+
+.anillo-cab__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
+  color: var(--tinta);
+  letter-spacing: 0.01em;
+}
+
+.anillo-cab__nota {
+  margin: 0.2rem 0 0;
+  font-family: var(--fuente-mano);
+  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  color: var(--tinta-suave);
+}
+
+/* --- La escena 3D ----------------------------------------------------------- */
+
+.anillo { width: 100%; user-select: none; -webkit-user-select: none; }
+
+.anillo__escena {
+  position: relative;
+  height: clamp(15rem, 44vh, 24rem);
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+  /* El gesto horizontal es de la rueda; el vertical sigue siendo de la pagina. */
+  touch-action: pan-y;
+  cursor: grab;
+  overflow: visible;
+}
+
+.anillo__escena--agarrada { cursor: grabbing; }
+
+.anillo__escena:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 6px;
+  border-radius: 1rem;
+}
+
+.anillo__inclina {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* Se mira la rueda un poco desde arriba, como una mesa de archivo. */
+  transform: rotateX(-5deg);
+}
+
+.anillo__rueda {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* --- La carta: una copia de archivo sobre papel de kapa --------------------- */
+
+.anillo__carta {
+  --carta-w: clamp(9.5rem, 21vmin, 15rem);
+  --carta-h: calc(var(--carta-w) * 1.32);
+  position: absolute;
+  left: calc(var(--carta-w) / -2);
+  top: calc(var(--carta-h) / -2);
+  width: var(--carta-w);
+  height: var(--carta-h);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.38rem 0.38rem 1.5rem;     /* margen ancho abajo: ahi va el año */
+  background: linear-gradient(175deg, #FBF5E6, #EADCBE);
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+  box-shadow: 0 16px 34px -8px rgba(70, 45, 15, 0.4);
+  cursor: pointer;
+}
+
+.anillo__img {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: var(--encaje, cover);
+  object-position: var(--enfoque, 50% 42%);
+  border-radius: 0.14rem;
+  background: #241A12;
+  /* En espera: sepia de caja de fotos. La frontal recupera el color. */
+  filter: sepia(0.32) saturate(0.6) brightness(0.8) contrast(0.96);
+  transition: filter 0.45s var(--curva);
+}
+
+.anillo__carta--frente { box-shadow: 0 22px 46px -8px rgba(70, 45, 15, 0.5); }
+.anillo__carta--frente .anillo__img { filter: none; }
+
+/* El año, escrito a mano en el margen del papel. */
+.anillo__chip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08rem;
+  text-align: center;
+  font-family: var(--fuente-mano);
+  font-size: clamp(0.95rem, 1.9vmin, 1.2rem);
+  line-height: 1.3;
+  color: #4A3B28;
+}
+
+/* --- Mandos ------------------------------------------------------------------ */
+
+.anillo__mandos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: clamp(0.2rem, 1vh, 0.6rem);
+}
+
+.anillo__flecha {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  border: 1px solid var(--borde);
+  background: var(--vidrio);
+  color: var(--tinta);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.anillo__flecha:hover { border-color: var(--isla, var(--acento)); transform: scale(1.08); }
+
+.anillo__puntos { display: flex; gap: 0.5rem; }
+
+.anillo__punto {
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--tinta-tenue);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.anillo__punto[aria-current="true"] {
+  background: var(--isla, var(--acento));
+  border-color: transparent;
+}
+
+/* --- El pie: lo que cuenta la carta frontal ---------------------------------- */
+
+.anillo__pie {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 1.1rem;
+  align-items: start;
+  width: min(48rem, 92vw);
+  margin: clamp(0.2rem, 1vh, 0.7rem) auto 0;
+  min-height: 6.2rem;              /* reserva el alto: el pase no salta */
+  text-align: left;
+}
+
+.anillo__anio {
+  margin: 0;
+  font-family: var(--fuente-mano);
+  font-size: clamp(2.1rem, 4.4vw, 3rem);
+  line-height: 0.9;
+  color: var(--acento-calido);
+}
+
+.anillo__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  font-size: clamp(1rem, 1.9vw, 1.2rem);
+  color: var(--tinta);
+}
+
+.anillo__nota {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+  max-width: 62ch;
+}
+
+.anillo__credito {
+  margin: 0.3rem 0 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  color: var(--tinta-tenue);
+}
+
+/* Sin fill-mode a proposito: si el navegador no llega a arrancar la animacion
+   (pestana de fondo, viewport emulado), el pie se queda en su estado base,
+   que es visible. La entrada es un adorno, no una condicion para leer. */
+.anillo__pie--entra { animation: anillo-entra 0.45s var(--curva); }
+
+@keyframes anillo-entra {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- La diapositiva del anillo ------------------------------------------------ */
+
+.diapo--anillo .diapo__centro {
+  width: min(100rem, 96vw);
+  max-width: none;
+}
+
+/* --- Pantallas estrechas ------------------------------------------------------- */
+
+@media (max-width: 700px) {
+  .anillo__escena { height: clamp(13rem, 38vh, 18rem); }
+  .anillo__pie {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+    min-height: 8rem;
+  }
+  .anillo__anio { font-size: 1.9rem; }
+}
+
+/* --- Impresion: la rueda se despliega en rejilla, nada se esconde -------------- */
+
+@media print {
+  .anillo__escena { height: auto; perspective: none; }
+  .anillo__inclina { position: static; transform: none; }
+  .anillo__rueda {
+    position: static;
+    transform: none !important;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+  }
+  .anillo__carta {
+    position: static;
+    transform: none !important;
+    opacity: 1 !important;
+    width: auto;
+    height: auto;
+  }
+  .anillo__img {
+    filter: none;
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+  .anillo__mandos { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anillo__pie--entra { animation: none; }
+  .anillo__flecha { transition: none; }
+}

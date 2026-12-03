@@ -1,0 +1,464 @@
+@charset "UTF-8";
+/* =============================================================================
+   04-seccion.css
+   -----------------------------------------------------------------------------
+   Una seccion abierta: cabecera, ficha de alternativa, prosa, cifras, vinculos
+   y fuentes.
+
+   Cada seccion hereda el color de su isla en --isla, puesto desde JavaScript a
+   partir del campo `isla` del contenido. Es el unico color propio que tiene:
+   todo lo demas es la rampa de lava. Asi el lector aprende sin que nadie se lo
+   diga que el morado es Kauaʻi y el gris es Kahoʻolawe.
+   ========================================================================== */
+
+/* --- Cabecera ------------------------------------------------------------- */
+
+.seccion__cabecera {
+  margin-bottom: var(--e-6);
+  padding-bottom: var(--e-4);
+  border-bottom: 1px solid var(--borde);
+}
+
+.seccion__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e-2) var(--e-3);
+  margin-bottom: var(--e-3);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.seccion__n {
+  font-family: var(--fuente-dato);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-s);
+  color: var(--isla);
+  letter-spacing: 0.12em;
+}
+
+/* La rubrica a la vista no es una nota al margen: dice al evaluador que el
+   grupo sabe por que existe cada seccion, y a nosotros nos obliga a que cada
+   una conteste a algo. */
+.seccion__rubrica {
+  padding: 0.2em 0.65em;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-l);
+  color: var(--tinta-suave);
+}
+
+.seccion__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-3xl);
+  font-weight: 500;
+  line-height: 1.04;
+  color: var(--tinta);
+}
+
+.seccion__subtitulo {
+  margin: var(--e-2) 0 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-xl);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.22;
+  color: var(--isla);
+}
+
+.seccion__entradilla {
+  margin: var(--e-4) 0 0;
+  max-width: 44ch;
+  font-size: var(--t-l);
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+
+/* --- LA FICHA -------------------------------------------------------------
+   El bloque que vale la mitad de la nota. Los cuatro campos, siempre en el
+   mismo orden, siempre a la misma altura y siempre visibles sin un clic: es lo
+   que separa un ejemplo puntuado con 2 de uno puntuado con 4.
+   En escritorio van en dos columnas; nunca en una fila de cuatro, porque a
+   cuatro columnas el texto se vuelve ilegible y el campo "how", que es el que
+   lleva las fechas, es siempre el mas largo. ------------------------------- */
+
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0 0 var(--e-6);
+  border: 1px solid var(--isla);
+  border-radius: var(--r-m);
+  background: var(--borde);
+  overflow: hidden;
+}
+
+.ficha__campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  padding: var(--e-4);
+  background: var(--lava-1);
+}
+
+.ficha__rotulo {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--isla);
+}
+
+.ficha__cuerpo {
+  font-size: var(--t-s);
+  line-height: 1.58;
+  color: var(--tinta-suave);
+}
+
+.ficha__cuerpo strong { color: var(--tinta); font-weight: 600; }
+
+@media (max-width: 767px) {
+  .ficha { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --- El hueco de la escena ------------------------------------------------ */
+
+.escena {
+  position: relative;
+  margin: var(--e-6) 0;
+  min-height: 1px;
+}
+
+/* Las escenas se salen del ancho de lectura a proposito: el texto se lee a 54rem
+   pero una figura necesita aire. */
+@media (min-width: 1100px) {
+  .escena {
+    width: calc(100% + 10rem);
+    margin-inline: -5rem;
+  }
+}
+
+/* --- Prosa ---------------------------------------------------------------- */
+
+.seccion__texto {
+  max-width: 38rem;
+}
+
+.seccion__texto p {
+  margin: 0 0 var(--e-4);
+  font-size: var(--t-m);
+  line-height: 1.72;
+  color: var(--tinta-suave);
+}
+
+.seccion__texto strong { color: var(--tinta); font-weight: 600; }
+
+.seccion__texto a,
+.ficha__cuerpo a,
+.vinculo a {
+  color: var(--isla);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* --- Terminos en ʻolelo Hawaiʻi -------------------------------------------
+   Sin cursiva: el hawaiano es lengua oficial del estado, no un extranjerismo.
+   Se distingue con medio grado de peso y un cambio de color, no marcandolo
+   como ajeno. ------------------------------------------------------------- */
+
+.haw-glosa {
+  position: relative;
+  border-bottom: 1px dotted var(--tinta-tenue);
+  cursor: help;
+}
+
+.haw-globo {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.5em);
+  z-index: 20;
+  width: max-content;
+  max-width: 18rem;
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-s);
+  background: var(--lava-3);
+  box-shadow: var(--sombra-m);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  transform: translate(-50%, 0.4rem);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-rapida) var(--curva),
+              transform var(--dur-rapida) var(--curva),
+              visibility 0s linear var(--dur-rapida);
+}
+
+.haw-glosa:hover .haw-globo,
+.haw-glosa:focus .haw-globo,
+.haw-glosa:focus-visible .haw-globo {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+
+/* --- Citas ---------------------------------------------------------------- */
+
+/* Llamada a nota. Lleva su propio tamano y su propia linea de base porque las
+   escenas inyectan CSS global y alguna define `.cita` y `blockquote` para sus
+   citas destacadas: un superindice con ese nombre heredaba cuerpo de titular y
+   se rompia de linea. De ahi `.nota-ref`, que no colisiona con nadie. */
+.nota-ref {
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: super;
+}
+
+.nota-ref a {
+  padding: 0 0.15em;
+  font-size: inherit;
+  color: var(--isla);
+  font-family: var(--fuente-dato);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.nota-ref a:hover, .nota-ref a:focus-visible { text-decoration: underline; }
+
+.destacado {
+  margin: var(--e-6) 0;
+  padding: var(--e-4) 0 var(--e-4) var(--e-4);
+  border-left: 2px solid var(--isla);
+  max-width: 40rem;
+}
+
+.destacado p {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-xl);
+  line-height: 1.38;
+  color: var(--tinta);
+}
+
+.destacado cite {
+  display: block;
+  margin-top: var(--e-3);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+/* --- Cifras --------------------------------------------------------------- */
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--e-3);
+  margin: var(--e-6) 0;
+}
+
+.cifra {
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--borde);
+  border-left: 2px solid var(--isla);
+  border-radius: var(--r-s);
+  background: var(--lava-1);
+}
+
+.cifra__valor {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-2xl);
+  font-variant-numeric: tabular-nums slashed-zero;
+  line-height: 1;
+  color: var(--tinta);
+}
+
+.cifra__unidad {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-s);
+  color: var(--tinta-tenue);
+}
+
+.cifra__etiqueta {
+  margin-top: var(--e-2);
+  font-size: var(--t-s);
+  line-height: 1.45;
+  color: var(--tinta-suave);
+}
+
+.cifra__pie {
+  margin-top: var(--e-2);
+  font-size: var(--t-xs);
+  color: var(--tinta-tenue);
+}
+
+/* Una cifra de confianza media lo dice en pantalla. Declarar el limite del dato
+   no resta: en un trabajo de postdesarrollo, suma. */
+.cifra[data-confianza="media"] { border-left-color: var(--isla-kahoolawe); }
+.cifra__aviso {
+  margin-left: 0.4em;
+  padding: 0.1em 0.45em;
+  border-radius: var(--r-s);
+  background: var(--lava-3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* --- Vinculo -------------------------------------------------------------- */
+
+.vinculo {
+  margin: var(--e-6) 0;
+  padding: var(--e-4);
+  border: 1px dashed var(--borde);
+  border-radius: var(--r-m);
+  background: var(--lava-1);
+}
+
+.vinculo__rotulo {
+  margin: 0 0 var(--e-2);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--isla);
+}
+
+.vinculo__texto {
+  margin: 0;
+  font-size: var(--t-s);
+  line-height: 1.6;
+  color: var(--tinta-suave);
+}
+
+.vinculo__lista {
+  margin: var(--e-3) 0 0;
+  padding-left: var(--e-4);
+  font-size: var(--t-s);
+  line-height: 1.6;
+  color: var(--tinta-suave);
+}
+
+/* --- Enlaces entre nodos --------------------------------------------------
+   Esto es lo que hace que el visor sea una red y no una lista: desde cualquier
+   seccion se salta a las que tienen que ver con ella, sin volver a la nube.
+   ------------------------------------------------------------------------- */
+
+.enlaces {
+  margin: var(--e-8) 0 var(--e-6);
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--borde);
+}
+
+.enlaces__titulo {
+  margin: 0 0 var(--e-3);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.enlaces__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enlaces__nodo {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "n haw" ". en";
+  gap: 0 var(--e-2);
+  padding: var(--e-3);
+  border: 1px solid var(--borde);
+  border-radius: var(--r-s);
+  background: var(--lava-1);
+  text-decoration: none;
+  transition: border-color var(--dur-rapida) var(--curva),
+              background var(--dur-rapida) var(--curva),
+              transform var(--dur-rapida) var(--curva);
+}
+
+.enlaces__nodo:hover,
+.enlaces__nodo:focus-visible {
+  border-color: var(--isla);
+  background: var(--lava-2);
+  transform: translateY(-2px);
+}
+
+.enlaces__n {
+  grid-area: n;
+  font-family: var(--fuente-dato);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-xs);
+  color: var(--isla);
+}
+
+.enlaces__haw {
+  grid-area: haw;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-m);
+  color: var(--tinta);
+}
+
+.enlaces__en {
+  grid-area: en;
+  margin-top: 0.15em;
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  color: var(--tinta-tenue);
+}
+
+/* --- Fuentes -------------------------------------------------------------- */
+
+.fuentes {
+  margin-top: var(--e-6);
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--borde);
+}
+
+.fuentes__titulo {
+  margin: 0 0 var(--e-3);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.fuentes__lista {
+  margin: 0;
+  padding-left: var(--e-4);
+  font-size: var(--t-xs);
+  line-height: 1.7;
+  color: var(--tinta-tenue);
+}
+
+.fuentes__item { margin-bottom: var(--e-2); }
+.fuentes__item:target { color: var(--tinta); }
+.fuentes__autor { color: var(--tinta-suave); }
+.fuentes__huerfana { color: var(--alerta); }
+.fuentes a { color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enlaces__nodo, .haw-globo { transition-duration: 1ms !important; }
+  .enlaces__nodo:hover, .enlaces__nodo:focus-visible { transform: none; }
+}

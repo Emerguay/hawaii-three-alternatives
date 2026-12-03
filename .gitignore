@@ -1,0 +1,7 @@
+.vscode/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.tmp
+media/originales/
+pruebas/

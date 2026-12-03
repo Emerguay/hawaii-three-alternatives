@@ -1,0 +1,88 @@
+@charset "UTF-8";
+/* =============================================================================
+   15-reparto.css  ·  tres franjas que no se pisan
+   -----------------------------------------------------------------------------
+   QUE PASABA. La ficha de vista previa se abria DENTRO de la caja de la nube,
+   asi que caia pegada a la columna de texto; y para dejarle sitio, la
+   constelacion acababa arrinconada contra el borde derecho, pequena. Encima,
+   el rotulo flotante de cada nodo se salia de la pantalla en los nodos del
+   margen: se leia «Kanaloa K…» cortado.
+
+   COMO QUEDA. La pantalla se reparte en tres y nada se superpone:
+
+     columna de texto  |  constelacion, centrada y grande  |  ficha
+
+   La ficha pasa a ser fija respecto a la ventana, y la nube le reserva su
+   ancho. Asi el esquema 3D crece y se queda en el medio, que es donde tiene
+   que estar.
+   ========================================================================== */
+
+:root { --ancho-ficha: clamp(17rem, 21vw, 24rem); }
+
+/* La columna de texto, mas estrecha: el parrafo de ayuda se derramaba por
+   debajo de la ficha. */
+.portada__cabeza { width: min(26rem, 30vw); }
+.portada__curso { max-width: 26ch; }
+.portada__como { max-width: 30ch; }
+
+/* --- La nube, en el centro ------------------------------------------------- */
+
+/* Se usan `left` y `right` fisicos a proposito: la version con
+   inset-inline-end y un calc() sobre la variable de ancho no llegaba a
+   aplicarse, y la nube se extendia por debajo de la ficha hasta salirse de la
+   ventana. Con esto el hueco central queda medido y la constelacion se centra
+   sola dentro de el. */
+@media (min-width: 1000px) {
+  #nube {
+    left: clamp(17rem, 31vw, 29rem);
+    right: calc(var(--ancho-ficha) + 2.5rem);
+    /* El modulo de la nube inyecta un width del 100%, asi que left y right
+       quedaban bien calculados y la caja seguia midiendo el ancho entero de la
+       ventana: se metia por debajo de la ficha. Con auto, el ancho lo deciden
+       los dos bordes. */
+    width: auto;
+  }
+}
+
+/* --- La ficha, siempre a la derecha --------------------------------------- */
+
+#nube .nube-detalle,
+#nube .nube-detalle[data-lado="der"],
+#nube .nube-detalle[data-lado="izq"] {
+  position: fixed;
+  top: 50%;
+  right: clamp(1rem, 2.5vw, 2.5rem);
+  left: auto;
+  width: var(--ancho-ficha);
+  max-height: 88vh;
+  transform: translateY(-50%);
+  animation: ficha-der .32s var(--curva);
+}
+
+/* --- Fuera el rotulo flotante del nodo ------------------------------------
+   Decia lo mismo que la ficha y en los nodos del borde se salia de la
+   pantalla. La ficha lo cuenta mejor, entero y siempre en el mismo sitio. -- */
+
+#nube .nube-etiqueta { display: none !important; }
+
+/* Nada desborda a lo ancho. */
+#escenario, #portada, #nube { max-width: 100vw; }
+.portada__cabeza > * { overflow-wrap: break-word; }
+
+/* --- Pantallas estrechas: la ficha vuelve abajo --------------------------- */
+
+@media (max-width: 999px) {
+  #nube .nube-detalle,
+  #nube .nube-detalle[data-lado="der"],
+  #nube .nube-detalle[data-lado="izq"] {
+    position: absolute;
+    top: auto;
+    bottom: var(--e-3);
+    left: var(--e-3);
+    right: var(--e-3);
+    width: auto;
+    max-height: 44%;
+    transform: none;
+    animation: none;
+  }
+}

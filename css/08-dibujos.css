@@ -1,0 +1,223 @@
+@charset "UTF-8";
+/* =============================================================================
+   08-dibujos.css  ·  que los dibujos esten vivos
+   -----------------------------------------------------------------------------
+   Cuatro movimientos, y cada uno significa algo:
+
+     t-trazo     la linea se dibuja sola, como si alguien la estuviera trazando
+     t-brote     la forma crece desde su base, como una planta
+     t-balanceo  el ave se mece sobre sus patas, muy despacio
+     t-late      el mechon amarillo respira
+
+   Todos arrancan cuando el dibujo entra en pantalla (.dib--visible), no al
+   cargar la pagina: si no, el lector se pierde la animacion de la seccion 9
+   mientras esta leyendo la 2.
+
+   Cada elemento puede retrasar su entrada con --retardo, que es lo que hace
+   que una ilustracion se componga por partes en vez de aparecer de golpe.
+   ========================================================================== */
+
+.dib {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* (El retintado del ʻōʻō para el atlas claro vive en el propio dibujo:
+   plumaje en tinta, lomas del bosque en verde. Ver oo() en dibujos.js.) */
+
+/* --- La linea que se dibuja sola ------------------------------------------ */
+
+.dib .t-trazo {
+  stroke-dasharray: var(--largo, 600);
+  stroke-dashoffset: var(--largo, 600);
+}
+
+.dib--visible .t-trazo {
+  animation: trazar 1.5s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation-delay: var(--retardo, 0s);
+}
+
+@keyframes trazar {
+  to { stroke-dashoffset: 0; }
+}
+
+/* --- Brotar --------------------------------------------------------------- */
+
+/* transform-box: fill-box es obligatorio aqui. Sin el, una transformacion CSS
+   sobre un elemento SVG se calcula contra el origen del lienzo y no contra la
+   propia forma: las flores de lehua se encogian hacia la esquina 0,0 y
+   desaparecian de cuadro en vez de brotar en su sitio. */
+/* OJO: se anima con las propiedades SUELTAS scale/rotate, no con transform.
+   Una animacion de `transform` PISA el atributo transform="translate(...)" del
+   elemento y las piezas saltaban al origen del lienzo; scale y rotate sueltas
+   COMPONEN con el atributo y cada brote crece en su sitio. */
+.dib .t-brote {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  scale: .4;
+}
+
+.dib--visible .t-brote {
+  animation: brotar .9s cubic-bezier(.34, 1.56, .64, 1) forwards;
+  animation-delay: var(--retardo, 0s);
+}
+
+@keyframes brotar {
+  0%   { opacity: 0; scale: .4; rotate: -6deg; }
+  60%  { opacity: 1; scale: 1.08; rotate: 2deg; }
+  100% { opacity: 1; scale: 1; rotate: 0deg; }
+}
+
+/* --- El balanceo del ave --------------------------------------------------
+   Muy poco grado y muy despacio: si se nota que es una animacion, esta mal.
+   El origen esta en las patas, que es donde se apoya de verdad. ------------ */
+
+.dib--visible .t-balanceo {
+  transform-origin: 200px 238px;
+  animation: balanceo 5.5s ease-in-out infinite;
+}
+
+@keyframes balanceo {
+  0%, 100% { transform: rotate(-1.1deg) translateY(0); }
+  50%      { transform: rotate(1.1deg) translateY(-3px); }
+}
+
+/* --- El agua corre ---------------------------------------------------------
+   Un trazo con guiones que caminan: el rio fluye, el canal se lleva el agua.
+   La velocidad la decide cada dibujo con --paso (duracion del ciclo). ------- */
+
+.dib--visible .t-fluye {
+  stroke-dasharray: 10 14;
+  animation: fluir var(--paso, 1.6s) linear infinite;
+  animation-delay: var(--retardo, 0s);
+}
+
+@keyframes fluir {
+  to { stroke-dashoffset: -24; }
+}
+
+/* --- La letra a mano DENTRO de un dibujo ----------------------------------- */
+
+.dib-mano {
+  font-family: var(--fuente-mano, var(--fuente-titulo));
+  font-size: 36px;
+  font-weight: 600;
+  fill: var(--tinta);
+}
+
+.dib-mano--suave { fill: var(--tinta-suave); font-size: 26px; }
+
+/* --- El mechon respira ----------------------------------------------------- */
+
+.dib--visible .t-late {
+  transform-origin: 196px 206px;
+  animation: latir 3.4s ease-in-out infinite;
+}
+
+@keyframes latir {
+  0%, 100% { transform: scale(1); opacity: .92; }
+  50%      { transform: scale(1.09); opacity: 1; }
+}
+
+/* =============================================================================
+   DONDE VIVEN LOS DIBUJOS
+   ========================================================================== */
+
+/* --- El ave, a lo grande --------------------------------------------------
+   Es la unica ilustracion del visor que ocupa el ancho entero, y lo hace
+   porque es el centro emocional del trabajo. ------------------------------- */
+
+.retrato-oo {
+  margin: var(--e-6) 0 var(--e-5);
+  padding: var(--e-5) var(--e-4) var(--e-4);
+  border-radius: var(--r-l);
+  background:
+    radial-gradient(90% 70% at 50% 18%, rgba(71, 122, 65, .14) 0%, transparent 70%),
+    linear-gradient(to bottom, var(--espuma), var(--lava-1));
+  position: relative;
+  overflow: hidden;
+}
+
+.retrato-oo .dib-oo {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.retrato-oo__pie {
+  margin: var(--e-3) auto 0;
+  max-width: 34rem;
+  font-family: var(--fuente-mano, var(--fuente-titulo));
+  font-size: var(--t-l);
+  line-height: 1.35;
+  color: var(--acento-calido);
+  text-align: center;
+}
+
+.retrato-oo__nota {
+  margin: var(--e-2) auto 0;
+  max-width: 30rem;
+  font-size: var(--t-xs);
+  line-height: 1.5;
+  color: var(--tinta-tenue);
+  text-align: center;
+}
+
+/* --- El emblema de cada seccion -------------------------------------------
+   Va junto al numero, grande, en el color de la isla. Es lo primero que se ve
+   de una seccion, antes que el titulo. ------------------------------------- */
+
+.seccion__emblema {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: var(--e-3);
+  color: var(--isla);
+}
+
+.seccion__emblema .dib-emblema { width: 100%; height: 100%; }
+
+@media (max-width: 767px) {
+  .seccion__emblema { width: 3.4rem; height: 3.4rem; }
+}
+
+/* --- El ave en la portada -------------------------------------------------
+   Pequena, posada en una esquina, dibujandose sola al entrar. No compite con
+   el titulo: lo acompana. --------------------------------------------------- */
+
+.portada__ave {
+  position: absolute;
+  right: clamp(1rem, 5vw, 4rem);
+  bottom: clamp(7rem, 20vh, 11rem);
+  width: clamp(9rem, 20vw, 15rem);
+  opacity: .55;
+  pointer-events: none;
+  z-index: 15;
+}
+
+@media (max-width: 900px) {
+  .portada__ave { display: none; }
+}
+
+/* =============================================================================
+   SIN MOVIMIENTO
+   El lector que pide menos animacion ve los dibujos ENTEROS y quietos. No se
+   le esconde nada: solo se le ahorra el movimiento.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .dib .t-trazo,
+  .dib--visible .t-trazo { stroke-dashoffset: 0 !important; animation: none !important; }
+  .dib .t-brote,
+  .dib--visible .t-brote { opacity: 1 !important; transform: none !important; scale: none !important; rotate: none !important; animation: none !important; }
+  .dib--visible .t-balanceo,
+  .dib--visible .t-late,
+  .dib--visible .t-fluye { animation: none !important; }
+}
+
+@media print {
+  .dib .t-trazo { stroke-dashoffset: 0 !important; }
+  .dib .t-brote { opacity: 1 !important; transform: none !important; scale: none !important; rotate: none !important; }
+  .portada__ave { display: none; }
+}

@@ -1,0 +1,189 @@
+@charset "UTF-8";
+/* =============================================================================
+   10-acabado.css  ·  el acabado
+   -----------------------------------------------------------------------------
+   DIAGNOSTICO. Las figuras estaban dibujadas pero sin terminar: formas planas,
+   sin profundidad, sin sombra y sin movimiento una vez compuestas. Un esquema
+   de alambre, no una lamina. Y debajo, demasiado texto.
+
+   Lo que arregla este archivo, y vale para las TRECE a la vez:
+
+     1. PROFUNDIDAD  · sombra proyectada y vineteado, para que la figura se
+                       despegue del fondo en vez de quedarse pegada a el.
+     2. LUZ VIVA     · dos capas de bruma que cruzan el panel muy despacio.
+                       Nada parpadea: la lamina respira.
+     3. LETRA        · Caveat para los pies. Es la letra escrita a mano del
+                       mapa que sirve de referencia, y es lo que separa una
+                       lamina de una diapositiva de oficina.
+     4. MENOS TEXTO  · la nota metodologica baja a letra pequena. No se quita
+                       (el rigor es parte del trabajo) pero deja de competir.
+   ========================================================================== */
+
+/* Caveat lleva la ʻokina (U+02BB) y los kahakō en su rango: se cargan latin Y
+   latin-ext enteros, sin recortar, o uno de los dos se pierde. */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap');
+
+:root {
+  --fuente-mano: 'Caveat', var(--fuente-titulo), cursive;
+}
+
+/* =============================================================================
+   1 · PROFUNDIDAD
+   ========================================================================== */
+
+.retrato-oo {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--borde);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, .7),
+    0 22px 48px -26px rgba(92, 61, 24, .45);
+}
+
+/* Vineteado de papel: un borde apenas horneado que manda la mirada al centro. */
+.retrato-oo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(70% 60% at 50% 45%, transparent 60%, rgba(92, 61, 24, .16) 100%);
+}
+
+/* La figura se despega del fondo. */
+.retrato-oo .dib {
+  position: relative;
+  z-index: 2;
+  /* SIN drop-shadow. El filtro define una region de recorte alrededor de la
+     caja del SVG, y todo lo que el dibujo saca fuera del viewBox se corta ahi:
+     aparecia un rectangulo oscuro con canto recto cruzando la lamina. La
+     sombra la pone el panel, que para eso tiene box-shadow. */
+}
+
+/* =============================================================================
+   2 · LUZ VIVA
+   Dos brumas que cruzan el panel en direcciones distintas y a velocidades
+   distintas, de modo que nunca se sincronizan y el bucle no se nota.
+   ========================================================================== */
+
+.retrato-oo::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 46% at 24% 32%, rgba(71, 122, 65, .16) 0%, transparent 70%),
+    radial-gradient(44% 40% at 76% 62%, rgba(208, 120, 24, .13) 0%, transparent 72%),
+    radial-gradient(30% 34% at 56% 18%, rgba(30, 127, 142, .12) 0%, transparent 70%);
+  animation: deriva 46s ease-in-out infinite alternate;
+}
+
+@keyframes deriva {
+  0%   { transform: translate3d(-3%, -2%, 0) scale(1.04); }
+  50%  { transform: translate3d(2%, 3%, 0) scale(1.1); }
+  100% { transform: translate3d(4%, -1%, 0) scale(1.02); }
+}
+
+/* El panel entero respira: un latido de luz larguisimo, casi imperceptible.
+   Si se nota, esta mal puesto. */
+.retrato-oo { animation: respira 17s ease-in-out infinite; }
+
+@keyframes respira {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255,252,244,.7), 0 22px 48px -26px rgba(92,61,24,.45); }
+  50%      { box-shadow: inset 0 1px 0 rgba(255,252,244,.9), 0 26px 58px -24px rgba(92,61,24,.52); }
+}
+
+/* =============================================================================
+   3 · LA LETRA
+   El pie deja de ser un rotulo y pasa a ser una anotacion a mano, como quien
+   escribe al margen de una lamina.
+   ========================================================================== */
+
+.retrato-oo__pie {
+  font-family: var(--fuente-mano);
+  font-size: clamp(1.5rem, 3.4vw, 2.3rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: .005em;
+  color: var(--acento-calido);
+  max-width: 26ch;
+  position: relative;
+  z-index: 4;
+}
+
+/* El subrayado a mano: un trazo torcido debajo, no una raya recta. */
+.retrato-oo__pie::after {
+  content: "";
+  display: block;
+  width: 62%;
+  height: 7px;
+  margin: .35em auto 0;
+  background-color: var(--acento);
+  opacity: .55;
+  -webkit-mask-image: var(--kapa-galon);
+  mask-image: var(--kapa-galon);
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: auto 7px;
+  mask-size: auto 7px;
+}
+
+/* 4 · MENOS TEXTO: la nota metodologica, a letra pequena. */
+.retrato-oo__nota {
+  position: relative;
+  z-index: 4;
+  max-width: 44ch;
+  font-size: .76rem;
+  line-height: 1.45;
+  letter-spacing: .02em;
+  color: var(--tinta-tenue);
+  opacity: .62;
+  transition: opacity var(--dur-media) var(--curva);
+}
+
+.retrato-oo:hover .retrato-oo__nota { opacity: .95; }
+
+/* La entradilla de la lamina tambien en la letra de mano: es LA frase. */
+.seccion__entradilla {
+  font-family: var(--fuente-mano);
+  font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.22;
+  max-width: 26ch;
+  color: var(--tinta);
+}
+
+/* Los rotulos dentro del SVG, un punto mas grandes y menos apagados: estaban
+   al limite de lo legible proyectados en un aula. */
+.dib-rotulo { font-size: 14px; fill: var(--tinta-suave); }
+.dib-titulin { font-size: 23px; }
+
+/* =============================================================================
+   SIN MOVIMIENTO / IMPRESION
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .retrato-oo,
+  .retrato-oo::before { animation: none !important; }
+}
+
+@media print {
+  .retrato-oo { animation: none; box-shadow: none; border-color: #999; }
+  .retrato-oo::before, .retrato-oo::after { display: none; }
+  .retrato-oo .dib { filter: none; }
+  .retrato-oo__pie { color: #000; }
+  .retrato-oo__nota { opacity: 1; color: #444; }
+}
+
+/* La bruma del bosque cruza muy despacio por detras del ave. */
+.dib-bruma { animation: bruma 38s ease-in-out infinite alternate; }
+
+@keyframes bruma {
+  0%   { transform: translateX(-26px); opacity: .55; }
+  100% { transform: translateX(26px);  opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dib-bruma { animation: none !important; }
+}

@@ -1,0 +1,298 @@
+@charset "UTF-8";
+/* =============================================================================
+   23-movil.css · ajustes para telefono y tableta (solo media queries)
+   -----------------------------------------------------------------------------
+   Va al final de todas las hojas, asi que sobrescribe. Nada fuera de @media.
+   ========================================================================== */
+
+@media (max-width: 760px) {
+
+  /* --- Nada de desplazamiento horizontal ----------------------------------- */
+  html, body { overflow-x: hidden; max-width: 100vw; }
+
+  /* --- PORTADA -------------------------------------------------------------- */
+
+  /* El mapa 3D aisla su pila: sus chinchetas (z-index de miles) ya no se
+     cuelan por encima del panel de actos. */
+  #nube { isolation: isolate; z-index: 0; }
+
+  /* Banda compacta: titulo y sellos en una fila, autores en una linea. */
+  .portada__banda {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: .3rem var(--e-3);
+    padding: .55rem 1rem .5rem;
+  }
+  .portada__titulo { font-size: 1.75rem; }
+  .portada__logos { justify-self: end; gap: .6rem; }
+  .portada__logos img { height: 1.7rem; }
+  .portada__logos img[alt^="CCD"] { height: 1.55rem; }
+  .portada__autores {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 .2rem;
+    text-align: left;
+  }
+  .portada__autores p { font-size: 12px; line-height: 1.4; }
+  .portada__autores p:not(:last-child)::after { content: ","; }
+
+  /* El mapa vive entre la banda y el panel. */
+  #portada ~ #nube, #nube, #nube.mapa3d { inset: 5.6rem 0 0 0; }
+
+  /* El panel de actos: abajo, a lo ancho, con altura acotada y su propio
+     desplazamiento; los dos botones quedan siempre a la vista. */
+  .portada__cabeza {
+    top: auto;
+    left: .6rem;
+    right: .6rem;
+    bottom: .6rem;
+    width: auto;
+    max-width: none;
+    transform: none;
+    max-height: 50vh;
+    max-height: 50dvh;
+    padding: .9rem .95rem 0;
+    gap: .4rem;
+  }
+  .portada__que { max-width: none; font-size: 14px; line-height: 1.5; }
+  .portada__acto { padding: .4rem .55rem; gap: .5rem; }
+  .portada__botones {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -.95rem;
+    padding: .6rem .95rem .8rem;
+    background: var(--espuma);
+    border-top: 1px solid var(--borde);
+  }
+  .portada__botones .portada__empezar {
+    min-height: 44px;
+    padding: .55rem .8rem;
+    font-size: 13px;
+    letter-spacing: .08em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+  }
+
+  /* Ayuda y mandos del mapa: fuera del camino del panel. */
+  .mapa-pista { display: none; }
+  .mapa-mandos {
+    top: .6rem;
+    bottom: auto;
+    right: .6rem;
+    left: auto;
+  }
+  .mapa-mandos button { width: 40px; height: 40px; }
+
+  /* Bibliography: arriba a la izquierda del mapa, bajo la banda; no tapa
+     los botones del panel ni los mandos. */
+  .biblio-boton {
+    top: calc(5.6rem + .6rem);
+    bottom: auto;
+    left: .6rem;
+    right: auto;
+    height: 40px;
+    width: auto;
+    padding: 0 .85rem 0 .7rem;
+    font-size: 13px;
+  }
+  .biblio-boton .biblio-boton__texto { display: inline; }
+
+  /* --- LECTURA: barra de capitulos y boton de volver ---------------------- */
+
+  /* Los mandos del mapa no pintan nada mientras se lee. */
+  body:not([data-estado="nube"]) .mapa-mandos { display: none; }
+
+  /* Arriba, una sola franja de 3rem: el boton de volver a la izquierda y la
+     barra de capitulos (01-09, A1-A3) a su lado, desplazable de lado si no
+     cabe. El rail de degradado se retira: decia lo mismo sin dejar tocar. */
+  body[data-estado="lectura"] #rail.rail { display: none; }
+  body[data-estado="lectura"]::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3rem;
+    z-index: 37;
+    background: var(--vidrio);
+    border-bottom: 1px solid var(--borde);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+  }
+  body:not([data-estado="nube"]) #historia {
+    display: flex;
+    top: .25rem;
+    left: 5.9rem;
+    right: .5rem;
+    transform: none;
+    height: 40px;
+    gap: 5px;
+    padding: 0 .55rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  #historia::-webkit-scrollbar { display: none; }
+  #historia .historia__paso {
+    position: relative;
+    flex: 0 0 auto;
+    min-width: 28px;
+    height: 24px;
+    font-size: 11px;
+  }
+  #historia .historia__paso::after { content: ""; position: absolute; inset: -8px -2px; }
+  #historia .historia__sep { flex: 0 0 auto; height: 20px; margin: 0 3px; }
+  body[data-estado="lectura"] #volver {
+    top: .25rem;
+    left: .5rem;
+    min-height: 40px;
+    padding: 0 .8rem 0 .55rem;
+    gap: .35rem;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--tinta);
+    background: var(--espuma);
+  }
+  body[data-estado="lectura"] #volver .okina { font-size: 1.5rem; }
+  /* "Back to the map" no cabe: se dice "Map". */
+  body[data-estado="lectura"] #volver::after { content: "Map"; }
+  body[data-estado="lectura"] #escenario::after { height: 3.4rem; }
+
+  /* --- LECTURA: diapositivas ------------------------------------------------ */
+
+  .diapo { padding: 3.6rem .9rem .9rem; }
+  .diapo--cubierta { padding-bottom: 6.4rem; }
+  .cubierta__credito { bottom: 3.3rem; font-size: 11px; line-height: 1.35; }
+  .diapo--clave { padding: 3.6rem .9rem .6rem; }
+  .diapo--clave .diapo__centro.clave {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    scrollbar-gutter: auto;
+    padding-bottom: 1.5rem;
+  }
+  .cubierta__titulo { overflow-wrap: anywhere; }
+  .cubierta__entradilla { font-size: 15px; }
+
+  /* Las infografias: una sola columna que nunca pasa del ancho. */
+  .info { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .info > *, .info__lienzo > *, .clave__figura, .clave__lado { min-width: 0; max-width: 100%; }
+  .info__lienzo { grid-template-columns: minmax(0, 1fr); }
+  .info__titulo { font-size: 1.3rem; line-height: 1.2; }
+  .info__lema { font-size: 14px; line-height: 1.45; }
+  .info__pie { font-size: 12px; }
+  .escena svg { max-width: 100%; }
+
+  /* Columna de datos: papel a lo ancho, cuerpo legible. */
+  .clave__lado { padding: 1rem; gap: .8rem; }
+  .clave__cita { font-size: 1.05rem; }
+  .clave__fichas { flex-wrap: wrap; }
+  .clave__ficha { min-height: 40px; }
+
+  /* Los puntos de diapositiva: una pastilla pequena abajo a la derecha, con
+     zona de toque generosa, en lugar de una columna encima del texto. */
+  .pasos.pasos--vertical {
+    top: auto;
+    bottom: .5rem;
+    right: .5rem;
+    translate: none;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: .9rem;
+    padding: .45rem .7rem;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: var(--vidrio);
+    backdrop-filter: blur(6px);
+  }
+  /* Cap. 01 (kai): los mandos bajan uno bajo otro. */
+  .info--kai .kai-i__mandos { font-size: 13px; }
+  .info--kai .kai-i__mando { flex: 1 1 100%; flex-wrap: wrap; row-gap: .4rem; }
+  .info--kai .kai-i__mando--placa { overflow: visible; justify-content: flex-start; flex-wrap: wrap; }
+  .info--kai .kai-i__rotulo { white-space: normal; }
+  .info--kai .kai-i__chip { min-height: 36px; }
+  .info--kai .kai-i__deslizador { width: 9rem; min-height: 32px; }
+
+  /* Cap. 03 (makaʻāinana): los rotulos de la barra no se pisan. */
+  .info--makaainana .mk-pista { margin-top: 1.1rem; }
+  .info--makaainana .mk-cien span {
+    top: -1.25rem;
+    left: auto;
+    right: -2px;
+    font-size: 9.5px;
+  }
+  .info--makaainana .mk-seg__nom { font-size: 11px; }
+  .info--makaainana .mk-seg--nhpi .mk-seg__nom { top: calc(100% + 1.35rem); }
+  .info--makaainana .mk-tab { min-height: 40px; }
+
+  /* Cap. 08 (konohiki): el pie se lee entero, no cortado en puntos. */
+  .info--konohiki .info__pie { white-space: normal; overflow: visible; text-overflow: clip; }
+  .info--konohiki .kh__modo { min-height: 40px; }
+
+  /* En telefono no hay prisa de altura: las citas y fuentes se leen enteras. */
+  .diapo--clave .clave__cita p,
+  .diapo--clave .clave__cita cite { display: block; -webkit-line-clamp: unset; overflow: visible; }
+
+  /* Cap. 02 (lāhui): los puntos de la rueda, con zona de toque mayor. */
+  .anillo__puntos { gap: .85rem; }
+  .anillo__punto { position: relative; }
+  .anillo__punto::after { content: ""; position: absolute; inset: -12px -6px; }
+
+  .pasos__punto { position: relative; }
+  .pasos__punto::after { content: ""; position: absolute; inset: -14px; }
+}
+
+/* --- TABLETA (761-999 px): la misma idea, con mas aire ---------------------- */
+@media (min-width: 761px) and (max-width: 999px) {
+  #nube { isolation: isolate; z-index: 0; }
+  #nube, #nube.mapa3d { inset: 4.6rem 0 0 0; }
+
+  .portada__cabeza {
+    top: auto;
+    bottom: 1rem;
+    left: 1rem;
+    right: auto;
+    width: min(30rem, 62vw);
+    transform: none;
+    max-height: 56vh;
+    padding-bottom: 0;
+  }
+  .portada__que { max-width: none; font-size: 14px; }
+  .portada__botones {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-inline: calc(-1 * clamp(var(--e-4), 2.5vh, var(--e-5)));
+    padding: .7rem clamp(var(--e-4), 2.5vh, var(--e-5)) .9rem;
+    background: var(--espuma);
+    border-top: 1px solid var(--borde);
+  }
+  .portada__botones .portada__empezar { min-height: 44px; }
+
+  .mapa-pista { display: none; }
+  .mapa-mandos { top: 1rem; bottom: auto; }
+  .mapa-mandos button { width: 40px; height: 40px; }
+  body:not([data-estado="nube"]) .mapa-mandos { display: none; }
+
+  .biblio-boton {
+    top: calc(4.6rem + 1rem);
+    bottom: auto;
+    left: 1rem;
+    right: auto;
+    height: 40px;
+    width: auto;
+    padding: 0 .9rem 0 .75rem;
+  }
+  .biblio-boton .biblio-boton__texto { display: inline; }
+
+  /* El rail vertical vive a la derecha: la diapositiva le deja su carril. */
+  .diapo--clave { padding-right: 4.6rem; }
+  .info--kai .kai-i__mando { flex-wrap: wrap; }
+  .info--kai .kai-i__mando--placa { overflow: visible; }
+}

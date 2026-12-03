@@ -1,0 +1,405 @@
+@charset "UTF-8";
+
+/* La carga de fuentes va primero porque @import tiene que preceder a
+   cualquier regla. La explicacion completa esta en el bloque de comentario
+   que hay justo debajo: LEELO ANTES DE TOCAR ESTA LINEA. */
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400&family=Inter:wght@400..700&display=swap");
+
+/* ===========================================================================
+   02-tipografia.css  ·  LETRA, ESCALA Y ORTOGRAFIA DEL ʻŌLELO HAWAIʻI
+   ---------------------------------------------------------------------------
+   Lo que decide este archivo: de donde salen las fuentes, la escala de
+   titulares y cuerpo, la clase .haw para los terminos en ʻōlelo Hawaiʻi, y
+   las cifras alineadas en columna.
+   Cero colores literales: todo sale de 00-tokens.css.
+   Comentarios en espanol sin tildes; los terminos hawaianos con su ʻokina
+   (U+02BB) y sus kahakō. Archivo en UTF-8, con @charset en la linea 1.
+
+
+   ---------------------------------------------------------------------------
+   POR QUE ESTAS DOS FAMILIAS, Y POR QUE NO OTRAS
+   ---------------------------------------------------------------------------
+   El criterio no es estetico, es que la fuente SEPA ESCRIBIR el idioma:
+   necesitamos la ʻokina (U+02BB) y los diez kahakō (ā ē ī ō ū y Ā Ē Ī Ō Ū).
+
+     EB Garamond  -> titulos, cifras grandes y citas. Serif con caracter,
+                     verificada: ʻokina si, 5/5 kahakō en ambas cajas.
+     Inter        -> interfaz, cuerpo y datos. Verificada igual.
+
+   Ambas se comprobaron leyendo la tabla cmap del woff2 que sirve Google, no
+   preguntando a la API. NO SE PUEDE comprobar con la API: si le pides
+   ?text=ʻ, te devuelve el rango U+02BB en el unicode-range exista o no el
+   glifo (control: a Inter se le pidio el silabario cheroqui U+13A0 y lo
+   declaro igual). Toda guia que proponga ese metodo da falsos positivos.
+
+   PROHIBIDAS en este proyecto porque NO tienen la ʻokina, verificado sobre el
+   binario: Roboto, Open Sans, Karla, Manrope, Outfit, Fraunces, Newsreader,
+   Instrument Serif, DM Serif Display, Archivo, Figtree, Rubik, Jost, Chivo,
+   Epilogue, Petrona, Faustina, Marcellus, Cinzel, Josefin Sans, Overpass,
+   Asap, Sora, JetBrains Mono, Istok Web, Inknut Antiqua.
+   Y el fallo es PEOR que una caja vacia: esas familias declaran de todos
+   modos "U+02BB-02BC" en el unicode-range de su subconjunto latin, asi que el
+   navegador descarga la fuente, no encuentra la ʻokina, y sustituye SOLO ese
+   caracter por el de la fuente del sistema, con otro grosor y otro ancho, en
+   mitad de la palabra "Hawaiʻi". Es el riesgo tecnico numero uno del visor.
+
+   Sustitutas verificadas si EB Garamond resulta demasiado libresca: Spectral
+   o Literata. Para la sans: Noto Sans, Public Sans o Source Serif 4. No se
+   anade ninguna familia a este proyecto sin pasar antes el binario por
+   fontTools y comprobar U+02BB.
+
+
+   ---------------------------------------------------------------------------
+   LA LINEA DE @import: QUE NO SE LE PUEDE TOCAR
+   ---------------------------------------------------------------------------
+   La ʻokina viaja SOLO en el archivo del subconjunto "latin" y los kahakō
+   viajan SOLO en el del subconjunto "latin-ext". Comprobado archivo por
+   archivo: la cara latin (230-236 glifos) tiene U+02BB y 0 de 5 kahakō
+   minusculos; la cara latin-ext (312-799 glifos) tiene 5 de 5 kahakō y NO
+   tiene la ʻokina, porque su rango declarado va "U+0100-02BA, U+02BD-02C5"
+   con el hueco exactamente en 02BB-02BC. Consecuencia practica:
+
+     - NO anadir &subset=latin        -> rompe los kahakō.
+     - NO anadir &text=...            -> rompe la ʻokina y da falsos positivos.
+     - NO pasar la fuente por un subsetter ni recortar unicode-range.
+     - NO quitar ninguna de las dos familias de la misma peticion.
+
+   Por defecto Google sirve TODOS los subconjuntos como @font-face separadas y
+   el navegador baja solo los que necesita. Dejar la linea tal cual.
+
+
+   ---------------------------------------------------------------------------
+   QUE PASA SI NO HAY RED (y por que el visor no se cae)
+   ---------------------------------------------------------------------------
+   El contrato del proyecto es cero dependencias externas. Esta es la UNICA
+   peticion a un tercero de todo el sitio, y es deliberadamente degradable:
+
+     1. display=swap hace que el texto se pinte de inmediato con la reserva
+        del sistema. No hay pantalla en blanco ni salto de maquetacion mas
+        alla del cambio de letra.
+     2. Si fonts.googleapis.com no responde, el visor se ve ENTERO con las
+        reservas declaradas en --fuente-titulo y --fuente-texto (Noto Serif /
+        Georgia y Noto Sans / Segoe UI / system-ui). Ninguna funcion se pierde.
+     3. EL RIESGO REAL no es el diseno, es la ortografia: con la fuente del
+        sistema no podemos garantizar la ʻokina. En Windows y macOS las
+        reservas que hemos puesto la tienen, pero no es una garantia
+        universal.
+     4. ENDURECIMIENTO RECOMENDADO ANTES DEL 24 DE DICIEMBRE: descargar los
+        woff2 de las dos familias (subconjuntos latin Y latin-ext, sin
+        recortar), guardarlos en visor/media/fuentes/ con la version en el
+        nombre, borrar el @import de arriba y descomentar el bloque
+        @font-face de aqui debajo. Asi el visor queda 100% autocontenido en
+        GitHub Pages y la ʻokina deja de depender de la red. No hay que tocar
+        nada mas: las pilas de familias viven en 00-tokens.css.
+     5. @import bloquea el pintado hasta que responde la hoja. Si eso molesta
+        en la presentacion, la alternativa es un <link rel="stylesheet"> en el
+        index con la MISMA URL, nunca un recorte de la URL.
+
+   Bloque para servir las fuentes en local. Inerte mientras este comentado.
+   Las rutas son relativas, sin barra inicial, como exige GitHub Pages:
+
+   @font-face {
+     font-family: "EB Garamond";
+     src: url("../media/fuentes/eb-garamond-v30-latin.woff2") format("woff2");
+     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F;
+     font-weight: 400 700; font-style: normal; font-display: swap;
+   }
+   @font-face {
+     font-family: "EB Garamond";
+     src: url("../media/fuentes/eb-garamond-v30-latin-ext.woff2") format("woff2");
+     unicode-range: U+0100-02BA, U+02BD-02C5, U+1E00-1EFF;
+     font-weight: 400 700; font-style: normal; font-display: swap;
+   }
+   (y los dos equivalentes para Inter)
+
+
+   ---------------------------------------------------------------------------
+   DETECTOR DE SUSTITUCION (no es CSS, pero se decide aqui)
+   ---------------------------------------------------------------------------
+   Para que el fallo no pase inadvertido, js/nucleo necesita una comprobacion:
+   medir con canvas el ancho de la cadena "ʻ" a 64px con la familia elegida y
+   con una familia inexistente, sobre el mismo generico de reserva. Si los dos
+   anchos coinciden, el navegador esta sustituyendo el glifo. Probarlo con las
+   ocho cadenas del visor: Hawaiʻi, Oʻahu, Kauaʻi, Molokaʻi, Lānaʻi, Niʻihau,
+   Kahoʻolawe, ahupuaʻa. Mostrarlo solo con ?debug=1.
+   =========================================================================== */
+
+
+/* ---------------------------------------------------------------------------
+   CUERPO DEL TEXTO
+   ---------------------------------------------------------------------------
+   16px de base, interlineado 1,6 para parrafos largos, y las ligaduras y el
+   kerning activados. font-optical-sizing: auto deja que EB Garamond ajuste su
+   trazo al tamano, que es lo que la salva en titulares grandes.
+   --------------------------------------------------------------------------- */
+body {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-m);
+  font-weight: 400;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------------------------------------------------------------------
+   TITULARES
+   ---------------------------------------------------------------------------
+   Serif para todo lo que titula. Tres decisiones no negociables:
+     - letter-spacing: 0, y NUNCA negativo. El Maʻemaʻe Toolkit dice que la
+       ʻokina "ocupa espacio igual que cualquier otra letra": apretar el
+       titular la pega a la vocal y la convierte en un apostrofo.
+     - text-wrap: balance, para que un titular de dos lineas no deje una
+       palabra huerfana. Degrada solo en navegadores viejos.
+     - hyphens: none heredado de .haw y repetido aqui: no se parte una
+       palabra hawaiana nunca.
+   --------------------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0;
+  text-wrap: balance;
+  hyphens: none;
+  color: var(--tinta);
+}
+
+h1 { font-size: var(--t-3xl); }
+h2 { font-size: var(--t-2xl); }
+h3 { font-size: var(--t-xl); }
+h4 { font-size: var(--t-l); }
+h5 { font-size: var(--t-m); }
+h6 {
+  font-size: var(--t-s);
+  font-weight: 700;
+}
+
+/* El titular de portada de una seccion. Mas aire arriba que abajo porque
+   siempre lo sigue un antetitulo o un parrafo de entrada. */
+.titular {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-3xl);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-wrap: balance;
+  hyphens: none;
+}
+
+/* Antetitulo o linea de racimo (origin, dispossession, damage, puʻuhonua).
+   Pequeno, espaciado y en tinta tenue: situa sin competir con el titular.
+   Lleva text-transform: uppercase porque son rotulos en ingles... */
+.antetitulo {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+/* ...y aqui esta el seguro: si dentro de un rotulo aparece un termino
+   hawaiano, se le quita la caja alta y el espaciado. Regla general del
+   proyecto: ni text-transform ni letter-spacing sobre ʻōlelo Hawaiʻi. El
+   toolkit es explicito en que no se capitaliza una palabra hawaiana a media
+   frase solo por ser hawaiana. */
+.antetitulo .haw,
+.etiqueta .haw {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Parrafos. 68ch es la medida: por encima de eso el ojo pierde el renglon, y
+   es ancho suficiente para que quepa una cita literal sin partirla.
+   La medida se aplica al parrafo, no al contenedor, para que una escena de
+   canvas pueda ocupar todo el ancho al lado del mismo texto. */
+p {
+  max-width: 68ch;
+  line-height: 1.65;
+}
+
+p + p {
+  margin-top: var(--e-4);
+}
+
+strong,
+b {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+em,
+i {
+  font-style: italic;
+}
+
+small {
+  font-size: var(--t-s);
+}
+
+/* ---------------------------------------------------------------------------
+   .haw  ·  TERMINOS EN ʻŌLELO HAWAIʻI
+   ---------------------------------------------------------------------------
+   Decisiones, todas con motivo:
+     - SIN CURSIVA. El hawaiano es lengua oficial del estado de Hawaiʻi, no un
+       extranjerismo: marcarlo en cursiva lo trata como ajeno. Se distingue
+       con un gramo mas de peso y un tono mas claro, que es suficiente.
+     - hyphens: none y font-variant-ligatures sin ligaduras raras, para que el
+       navegador no parta "ahupuaʻa" ni junte la ʻokina con la vocal.
+     - letter-spacing: 0 explicito, porque .haw puede heredar de un rotulo.
+     - lang="haw" en el HTML es lo que de verdad informa al lector de pantalla
+       y al corrector; la clase solo pinta. Usar las dos cosas:
+       <span class="haw" lang="haw">ahupuaʻa</span>
+     - Las palabras reduplicadas van siempre juntas: pūpū, muʻumuʻu, lomilomi.
+       Y no se abrevia ni se trunca una palabra hawaiana. Eso es de redaccion,
+       no de CSS, pero se recuerda aqui porque este es el archivo que la gente
+       abre cuando duda.
+   --------------------------------------------------------------------------- */
+.haw {
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0;
+  hyphens: none;
+  -webkit-hyphens: none;
+  /* En papel, el hawaiano va en la tinta plena: medio grado mas de peso ya lo
+     distingue. (En la noche iba en espuma; sobre papel la espuma no existe.) */
+  color: var(--tinta);
+}
+
+/* Termino glosado: lleva su traduccion en un <abbr title> o en un panel de
+   glosario. El subrayado punteado avisa de que hay glosa sin convertirlo en
+   un enlace. */
+.haw-glosa {
+  text-decoration: underline dotted var(--acento);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  cursor: help;
+}
+
+/* Un titulo de seccion que ES un termino hawaiano (Kai, Lāhui, Makaʻāinana,
+   Māhele, Konohiki, Kahakai, Wai, Hāʻena, Kuleana...) no debe engordar: ya
+   esta en serif y en grande. Se le devuelve el peso del titular. */
+h1 .haw, h2 .haw, h3 .haw,
+.titular .haw {
+  font-weight: inherit;
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+   CIFRAS
+   ---------------------------------------------------------------------------
+   tabular-nums es obligatorio en todo numero que se compare o se apile: sin
+   el, el 1 es mas estrecho que el 7 y una columna de acres o de megavatios
+   queda en diagonal. Se declara dos veces, con la propiedad moderna y con
+   font-feature-settings, para cubrir navegadores viejos.
+   slashed-zero distingue el cero de la O en los codigos de ley (§6K-3,
+   §188-22.9, HAR 13-60.8).
+   Recordatorio del contrato: toda cifra en pantalla sale de datos y tiene
+   que estar en el dossier con confianza alta o media. Una proyeccion se
+   rotula como proyeccion.
+   --------------------------------------------------------------------------- */
+.dato,
+.cifra,
+table,
+time,
+[data-dato] {
+  font-family: var(--fuente-dato);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* La cifra protagonista de una tarjeta: grande, serif, y sin que el signo de
+   porcentaje o la unidad compita con ella (eso va en .unidad). */
+.cifra-grande {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-2xl);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+.unidad {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-s);
+  font-weight: 500;
+  color: var(--tinta-suave);
+}
+
+/* Rotulo de eje, de leyenda o de campo de ficha. Caja alta solo porque son
+   rotulos en ingles; el seguro de .haw de arriba lo desactiva si hay un
+   termino hawaiano dentro. */
+.etiqueta {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+/* ---------------------------------------------------------------------------
+   CITAS Y PIES
+   ---------------------------------------------------------------------------
+   Las citas literales de los documentos oficiales (HRS, HAR, el Maʻemaʻe
+   Toolkit, las guias del DOT) van en serif y con un filo de color a la
+   izquierda. AVISO: en esas citas se reproduce la ortografia ORIGINAL del
+   documento, aunque sea incorrecta, y se senala. El control de calidad de
+   buscar apostrofos y sustituirlos por U+02BB NO se aplica dentro de .cita.
+   --------------------------------------------------------------------------- */
+.cita,
+blockquote {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-l);
+  font-style: normal;
+  line-height: 1.45;
+  max-width: 60ch;
+  padding-left: var(--e-4);
+  border-left: 2px solid var(--acento);
+  color: var(--tinta);
+}
+
+.cita cite,
+blockquote cite {
+  display: block;
+  margin-top: var(--e-2);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  font-style: normal;
+  color: var(--tinta-tenue);
+}
+
+/* Pie de figura, nota al pie y procedencia de una capa o de un color. Es
+   donde vive la honestidad del visor: fuente, fecha y la advertencia de que
+   los hex de la paleta son derivacion nuestra y no especificacion legal. */
+.pie,
+figcaption {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-xs);
+  line-height: 1.5;
+  max-width: 72ch;
+  color: var(--tinta-tenue);
+}
+
+/* ---------------------------------------------------------------------------
+   AJUSTE A 375 PX
+   ---------------------------------------------------------------------------
+   En movil el interlineado de los titulares se abre un poco (una serif muy
+   grande en pantalla estrecha se amontona) y la medida del parrafo pasa a
+   mandar el contenedor, no los caracteres.
+   --------------------------------------------------------------------------- */
+@media (max-width: 30rem) {
+  h1, .titular {
+    line-height: 1.18;
+  }
+
+  p,
+  .pie,
+  figcaption,
+  .cita,
+  blockquote {
+    max-width: 100%;
+  }
+}

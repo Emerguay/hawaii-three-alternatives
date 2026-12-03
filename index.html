@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hawaiʻi, one story in four acts</title>
+<meta name="description" content="An illustrated atlas of Hawaiʻi in four acts: the place, the taking of the kingdom, what development cost, and three living alternatives. Final group work, Territory, development and alternatives, Unit B.">
+<meta name="author" content="Territory, development and alternatives · Unit B">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F6EEDC">
+
+<!-- El orden importa: los tokens primero, porque todo lo demas los lee.
+     Las escenas inyectan sus propios estilos al montarse, de modo que una
+     escena que no se abre no cuesta ni un byte de CSS. -->
+<link rel="stylesheet" href="./css/00-tokens.css">
+<link rel="stylesheet" href="./css/01-base.css">
+<link rel="stylesheet" href="./css/02-tipografia.css">
+<link rel="stylesheet" href="./css/03-maquetacion.css">
+<link rel="stylesheet" href="./css/04-seccion.css">
+<link rel="stylesheet" href="./css/06-kapa.css">
+<link rel="stylesheet" href="./css/07-aina.css">
+<link rel="stylesheet" href="./css/08-dibujos.css">
+<link rel="stylesheet" href="./css/09-lamina.css">
+<link rel="stylesheet" href="./css/10-acabado.css">
+<link rel="stylesheet" href="./css/11-diapositivas.css">
+<link rel="stylesheet" href="./css/12-foto.css">
+<link rel="stylesheet" href="./css/13-mapa.css">
+<link rel="stylesheet" href="./css/14-portada.css">
+<link rel="stylesheet" href="./css/16-anillo.css">
+<link rel="stylesheet" href="./css/17-historia.css">
+<link rel="stylesheet" href="./css/18-alternativas.css">
+<link rel="stylesheet" href="./css/19-biblio.css">
+<link rel="stylesheet" href="./css/20-soles.css">
+<link rel="stylesheet" href="./css/21-compacto.css">
+<link rel="stylesheet" href="./css/22-info-kai.css">
+<link rel="stylesheet" href="./css/22-info-makaainana.css">
+<link rel="stylesheet" href="./css/22-info-mahele.css">
+<link rel="stylesheet" href="./css/22-info-wao-kanaka.css">
+<link rel="stylesheet" href="./css/22-info-konohiki.css">
+<link rel="stylesheet" href="./css/22-info-wai.css">
+<link rel="stylesheet" href="./css/23-movil.css">
+<link rel="stylesheet" href="./css/05-impresion.css" media="print">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='5' fill='%2348B3C0'/><circle cx='16' cy='16' r='11' fill='none' stroke='%2348B3C0' stroke-opacity='.45'/></svg>">
+</head>
+
+<body data-estado="nube">
+
+<a class="saltar" href="#recorrido">Skip to content</a>
+
+<div id="escenario">
+  <!-- EL MAPA. El archipielago pintado ocupa toda la pantalla; las trece
+       secciones son sellos numerados clavados en su isla. Es la portada, el
+       indice y el mapa de lo ya leido, las tres cosas a la vez. -->
+  <main id="nube" aria-label="Illustrated map of Hawaiʻi: nine context chapters and three alternatives pinned in place"></main>
+
+  <!-- La columna de historia: de que va el trabajo, los cuatro actos con sus
+       fechas, y el boton que empieza por el capitulo 01. Vive sobre el mapa
+       y se desvanece al entrar en un sello. -->
+  <div id="portada">
+    <!-- LA CABECERA GLOBAL: el titulo grande que dice de una de que va esto,
+         y los sellos institucionales del master. -->
+    <header class="portada__banda">
+      <div class="portada__titular">
+        <h1 class="portada__titulo">Hawaiʻi</h1>
+        <p class="portada__subtitulo">A territorial reading in four acts</p>
+        <p class="portada__linea2">Territory, Development and Alternatives · Unit B · Final group work</p>
+      </div>
+      <div class="portada__autores">
+        <p>Emerson Espinoza Becerra</p>
+        <p>Aline de Matos Tavares</p>
+        <p>Sofia Mrachkovska</p>
+      </div>
+      <div class="portada__logos">
+        <img src="./media/logos/unipd.webp" alt="Università degli Studi di Padova" height="52">
+        <img src="./media/logos/ccd-stede.png" alt="CCD-STeDe · Climate Change and Diversity: Sustainable Territorial Development · Erasmus Mundus Joint Master" height="36">
+      </div>
+    </header>
+
+    <header class="portada__cabeza">
+      <p class="portada__que">
+        A kingdom overthrown in 1893, a plantation economy that rose and died,
+        a coast handed to ten million visitors a year,
+        <strong>and three alternatives that answer by changing who decides.</strong>
+        Nine short chapters of context, then the three suns on the map.
+      </p>
+
+      <!-- Los cuatro actos los pinta app.js desde el manifiesto: I-III con sus
+           capitulos de contexto, y el IV destacado con las tres alternativas
+           (un boton por alternativa, con el color de su sol). -->
+      <ol class="portada__actos" id="actos"></ol>
+
+      <div class="portada__botones">
+        <a class="portada__empezar portada__empezar--soles" href="#/alt/kahoolawe">See the three alternatives <span aria-hidden="true">→</span></a>
+        <a class="portada__empezar" href="#/kai">Begin the story <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="portada__como">…or open any chapter, or any of the three suns, directly on the map.</p>
+    </header>
+  </div>
+
+  <!-- EL LECTOR. Se superpone a la nube cuando se abre un nodo. La nube no se
+       destruye detras: sigue ahi, desenfocada, para que entrar en una seccion
+       se sienta como acercarse a un punto y no como cambiar de pagina. -->
+  <div id="lector" aria-live="off">
+    <article id="recorrido" tabindex="-1"></article>
+  </div>
+</div>
+
+<!-- El rail mauka-makai: en que estrato del ahupuaʻa esta el lector.
+     Baja siempre de la montana al mar, con una sola excepcion en todo el
+     visor: la seccion del ʻoʻo, donde sube. -->
+<div id="rail" aria-hidden="true"></div>
+
+<button class="flecha flecha--antes" id="antes" type="button" aria-label="Previous slide">‹</button>
+<button class="flecha flecha--despues" id="despues" type="button" aria-label="Next slide">›</button>
+
+<button id="volver" type="button" hidden>
+  <span class="okina" aria-hidden="true">ʻ</span>
+  <span class="texto">Back to the map</span>
+</button>
+
+<!-- Region viva para lectores de pantalla. -->
+<div id="vivo" class="solo-lectores" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div id="aviso">
+    <strong>This viewer needs JavaScript.</strong>
+    It draws its maps and figures in the browser, with no external libraries and
+    no server. Enable JavaScript and reload.
+  </div>
+</noscript>
+
+<!-- Aviso de file://. Va en un script clasico, no en un modulo, porque sobre
+     file:// los modulos ES ni siquiera llegan a ejecutarse: si el profesor
+     descarga el ZIP y hace doble clic, esto es lo unico que corre. -->
+<div id="aviso" hidden>
+  <strong>Opened as a local file.</strong>
+  Browsers block ES modules over <code>file://</code>, so the viewer cannot load
+  its content this way. Run a small local server from this folder:
+  <code>python -m http.server 8123</code> and open
+  <code>http://localhost:8123</code>, or just double-click
+  <code>servidor-local.bat</code>.
+</div>
+<script>
+  (function () {
+    if (location.protocol === 'file:') {
+      var a = document.getElementById('aviso');
+      if (a) a.hidden = false;
+    }
+  })();
+</script>
+
+<script type="module" src="./js/app.js"></script>
+
+</body>
+</html>
