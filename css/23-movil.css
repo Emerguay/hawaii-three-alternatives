@@ -42,6 +42,12 @@
 
   /* El mapa vive entre la banda y el panel. */
   #portada ~ #nube, #nube, #nube.mapa3d { inset: 5.6rem 0 0 0; }
+}
+
+/* El panel compacto (fichas, frase de dos lineas, botones lado a lado) vale
+   para el telefono en vertical Y en horizontal; el bloque HORIZONTAL del
+   final solo lo cambia de sitio (columna a la izquierda). */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
 
   /* El panel de actos: abajo, a lo ancho y BAJITO, para que el mapa se vea
      en mas de la mitad de la pantalla. Rejilla de dos columnas: arriba la
@@ -148,6 +154,9 @@
     justify-content: center;
     gap: .3rem;
   }
+}
+
+@media (max-width: 760px) {
 
   /* Ayuda y mandos del mapa: fuera del camino del panel. */
   .mapa-pista { display: none; }
@@ -373,7 +382,7 @@
 /* En escritorio y tableta ancha los botones del panel no existen. */
 .panel-min, .panel-abrir { display: none; }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
 
   /* El boton de plegar: una pastilla en la esquina de la cabecera, al lado
      de la frase (no ocupa una fila propia). Tenue, como el de Bibliography. */
@@ -459,6 +468,152 @@
 
   /* Con el panel plegado los mandos bajan un poco para no pegarse a la banda. */
   body[data-panel="cerrado"] .mapa-mandos { top: .8rem; }
+}
+
+/* =============================================================================
+   TELEFONO EN HORIZONTAL (apaisado, poco alto, tactil)
+   -----------------------------------------------------------------------------
+   El ancho pasa de 760 y entrarian las reglas de tableta: banda de un tercio
+   del alto y panel tapando media pantalla. Aqui: banda de una sola fila baja,
+   el panel entra PLEGADO (app.js) y al abrirlo es una columna estrecha a la
+   izquierda, alta como el mapa; mandos arriba a la derecha y Bibliography
+   abajo a la derecha, lejos del panel. El mismo matchMedia vive en app.js y
+   en mapa3d.js.
+   ========================================================================== */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+
+  html, body { overflow-x: hidden; max-width: 100vw; }
+  #nube { isolation: isolate; z-index: 0; }
+
+  /* --- Banda: una fila de 2.75rem -------------------------------------------- */
+  .portada__banda {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-3);
+    height: 2.75rem;
+    padding: 0 max(.9rem, env(safe-area-inset-right, 0px)) 0 max(.9rem, env(safe-area-inset-left, 0px));
+  }
+  .portada__titulo { font-size: 1.45rem; line-height: 1; white-space: nowrap; }
+  .portada__subtitulo, .portada__linea2 { display: none; }
+  .portada__autores {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0 .25rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .portada__autores p { font-size: 11px; line-height: 1.2; letter-spacing: .02em; }
+  .portada__autores p:not(:last-child)::after { content: ","; }
+  .portada__logos { gap: .55rem; }
+  .portada__logos img { height: 1.55rem; }
+  .portada__logos img[alt^="CCD"] { height: 1.4rem; }
+
+  /* El mapa: todo el alto bajo la banda, de lado a lado. */
+  #portada ~ #nube, #nube, #nube.mapa3d { inset: 2.75rem 0 0 0; }
+
+  /* --- Panel: columna estrecha a la izquierda ------------------------------- */
+  .portada__cabeza {
+    top: calc(2.75rem + .5rem);
+    bottom: auto;
+    left: max(.5rem, env(safe-area-inset-left, 0px));
+    right: auto;
+    width: min(20.5rem, 44vw);
+    max-height: calc(100vh - 2.75rem - 1rem - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 2.75rem - 1rem - env(safe-area-inset-bottom, 0px));
+    transform: none;
+    align-content: start;
+    padding: .5rem .65rem 0;
+    gap: .4rem .45rem;
+    overflow: hidden auto;
+  }
+  .portada__que { font-size: 13px; line-height: 1.38; }
+  .portada__actos { gap: .3rem; }
+  .portada__acto { min-height: 42px; padding: .2rem .4rem; gap: .3rem; }
+  .portada__acto-n { font-size: 1.1rem; }
+  .portada__acto-titulo { font-size: 13px; }
+  .portada__acto--alt .portada__acto-titulo { font-size: 13px; }
+  .portada__alts { gap: .25rem; }
+  .portada__alt, .portada__alt--logo { min-height: 42px; padding: .2rem .3rem .2rem .25rem; gap: .25rem; }
+  .portada__alt-txt b { font-size: 12px; }
+  .portada__botones {
+    margin: 0 -.65rem;
+    padding: .2rem .65rem .55rem;
+    border-top: 0;
+  }
+  .portada__botones .portada__empezar { min-height: 42px; font-size: 11.5px; letter-spacing: .04em; }
+  .panel-min { height: 36px; padding: 0 .65rem; font-size: 13.5px; }
+
+  /* Plegado: se va hacia la izquierda, no hacia abajo. */
+  body[data-panel="cerrado"] .portada__cabeza { transform: translateX(calc(-100% - 1.5rem)); }
+
+  /* Open panel: tenue, abajo a la izquierda (donde vive el panel). */
+  body[data-panel="cerrado"][data-estado="nube"] .panel-abrir {
+    left: max(.6rem, env(safe-area-inset-left, 0px));
+    bottom: calc(.6rem + env(safe-area-inset-bottom, 0px));
+    translate: none;
+    height: 40px;
+    font-size: 15px;
+  }
+  @keyframes panel-abrir-entra-h { from { opacity: 0; translate: -14px 0; } }
+  body[data-panel="cerrado"][data-estado="nube"] .panel-abrir { animation-name: panel-abrir-entra-h; }
+  .panel-abrir i { rotate: 135deg; translate: -2px 0; }
+
+  /* --- Mandos y Bibliography: a la derecha, fuera del panel y de la banda ---- */
+  .mapa-pista { display: none; }
+  #nube.mapa3d .mapa-mandos { z-index: 5100; }
+  .mapa-mandos,
+  body[data-panel="cerrado"] .mapa-mandos {
+    top: .5rem;
+    bottom: auto;
+    right: max(.6rem, env(safe-area-inset-right, 0px));
+    left: auto;
+    gap: 6px;
+  }
+  .mapa-mandos button { width: 40px; height: 40px; }
+  body:not([data-estado="nube"]) .mapa-mandos { display: none; }
+
+  .biblio-boton {
+    top: auto;
+    bottom: calc(.6rem + env(safe-area-inset-bottom, 0px));
+    right: max(.6rem, env(safe-area-inset-right, 0px));
+    left: auto;
+    height: 40px;
+    width: auto;
+    padding: 0 .85rem 0 .7rem;
+    font-size: 14px;
+  }
+  .biblio-boton .biblio-boton__texto { display: inline; }
+
+  /* --- Ficha de la chincheta: mas baja (foto apaisada), para que quepa en el
+     alto del mapa; mapa3d.js ademas la escala si aun no cabe. ---------------- */
+  .ficha3d { width: 17rem; }
+  .ficha3d .mapa-ficha__img { aspect-ratio: 21 / 9; }
+  .ficha3d .mapa-ficha__cuerpo { padding: var(--e-2) var(--e-3) var(--e-3); gap: .2rem; }
+  .ficha3d .mapa-ficha__entrar { min-height: 40px; display: grid; place-items: center; }
+
+  /* --- Rotulo del canto del ave: arriba, en una franja propia, por encima de
+     la ficha (que vive en el centro) y a la derecha del panel si esta abierto. */
+  .mapa-canto {
+    top: .5rem;
+    bottom: auto;
+    left: .6rem;
+    right: calc(40px + 1.4rem);
+    translate: none;
+    max-width: none;
+    z-index: 5050;
+    padding: .35rem .7rem;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  body:not([data-panel="cerrado"]) .mapa-canto {
+    left: calc(min(20.5rem, 44vw) + 1.1rem);
+  }
 }
 
 /* Pantallas tactiles de cualquier ancho: menos efectos caros por fotograma. */

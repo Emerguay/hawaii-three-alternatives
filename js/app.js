@@ -566,7 +566,10 @@ function montarPanelMovil() {
   // La frase de presentacion: en telefono el CSS la corta a dos lineas; un
   // toque (o Enter) la abre entera y otro la vuelve a cortar.
   const que = panel.querySelector('.portada__que');
-  const telefono = window.matchMedia('(max-width: 760px)');
+  // telefono: en vertical (estrecho) o en horizontal (apaisado y bajo, tactil;
+  // la misma consulta que css/23-movil.css y js/nucleo/mapa3d.js)
+  const apaisado = window.matchMedia('(orientation: landscape) and (max-height: 520px) and (pointer: coarse)');
+  const telefono = window.matchMedia('(max-width: 760px), (orientation: landscape) and (max-height: 520px) and (pointer: coarse)');
   if (que) {
     const ajustaQue = () => {
       if (telefono.matches) {
@@ -607,9 +610,17 @@ function montarPanelMovil() {
     abrir.setAttribute('aria-expanded', String(!cerrado));
     panel.toggleAttribute('inert', cerrado);
   };
-  cerrar.addEventListener('click', () => poner(true));
-  abrir.addEventListener('click', () => poner(false));
-  poner(false);
+  // Cada orientacion recuerda lo que el usuario eligio en ella; sin eleccion,
+  // en vertical el panel entra abierto y en horizontal plegado (el mapa
+  // apaisado es poco alto: primero se ve entero).
+  const eleccion = { v: null, h: null };
+  const lado = () => (apaisado.matches ? 'h' : 'v');
+  const porDefecto = () => (apaisado.matches ? true : false);
+  const aplica = () => { const e = eleccion[lado()]; poner(e === null ? porDefecto() : e); };
+  cerrar.addEventListener('click', () => { eleccion[lado()] = true; poner(true); });
+  abrir.addEventListener('click', () => { eleccion[lado()] = false; poner(false); });
+  if (apaisado.addEventListener) apaisado.addEventListener('change', aplica);
+  aplica();
 }
 
 /* --- El ciclo de actos ------------------------------------------------------

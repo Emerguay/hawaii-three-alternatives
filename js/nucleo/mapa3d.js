@@ -1395,7 +1395,9 @@ export function montarMapa3D(el, nodos, op = {}) {
         for (const [ox, oy, pe] of obs) {
           if (ox > R.x0 - 4 && ox < R.x1 + 4 && oy > R.y0 - 4 && oy < R.y1 + 4) n += pe;
         }
-        n += (Math.max(0, 4 - R.x0) + Math.max(0, R.x1 - (ancho - 4)) +
+        // en horizontal el panel abierto es una columna: el rotulo no se mete debajo
+        const bordeI = apaisado.matches ? izqPx + 4 : 4;
+        n += (Math.max(0, bordeI - R.x0) + Math.max(0, R.x1 - (ancho - 4)) +
               Math.max(0, arriba - R.y0) + Math.max(0, R.y1 - abajo)) * 0.6;
         for (const P of puestos) {
           const ix = Math.min(R.x1, P.x1) - Math.max(R.x0, P.x0), iy = Math.min(R.y1, P.y1) - Math.max(R.y0, P.y0);
@@ -1440,7 +1442,7 @@ export function montarMapa3D(el, nodos, op = {}) {
     for (const s of soles) {
       if (!s.pantalla) continue;
       const ancla = s.pant ? sitio(anclaDe(s)) : null;
-      if (!ancla || ancho < 760 || ancla.x < izqPx || ancla.x > ancho ||
+      if (!ancla || estrecho() || ancla.x < izqPx || ancla.x > ancho ||
           ancla.y > alto || ancla.y < techoPx) { plan.push({ s }); continue; }
       const rB = Math.max(9, Math.min(44, (SOL_RADIO * fy * alto * 0.5) / ancla.prof));
       const fondoQuieto = ancla.y - rB * 3.2 - 14;
@@ -1509,7 +1511,12 @@ export function montarMapa3D(el, nodos, op = {}) {
   let tx = BASE.tx, tz = BASE.tz;          // el punto del mundo que se mira
   let ancho = 1, alto = 1, mvp = null;
   // mapa estrecho (telefono): se puede alejar mas, con mar y reticula largos
-  const estrecho = () => ancho < 760;
+  // telefono en horizontal (apaisado y bajo, tactil): se encuadra como el
+  // telefono, con el panel como columna a la izquierda (css/23-movil.css)
+  const apaisado = window.matchMedia('(orientation: landscape) and (max-height: 520px) and (pointer: coarse)');
+  const estrecho = () => ancho < 760 || apaisado.matches;
+  // giros que prueba el encuadre apaisado: la cadena tumbada a lo ancho
+  const GIROS_APAISADO = [-0.7, -0.5, -0.35, -0.2, -0.05, 0.1, 0.25, 0.4];
   // el usuario ya movio la camara: los re-encuadres de telefono no la pisan
   let tocada = false;
   let distMaxMovil = 18;
@@ -1752,14 +1759,39 @@ export function montarMapa3D(el, nodos, op = {}) {
       if (!s) { pon(ficha, 'display', 'none'); }
       else {
         pon(ficha, 'display', '');
-        const e2 = Math.max(0.6, Math.min(1.15, 9.5 / s.prof));
+        let e2 = Math.max(0.6, Math.min(1.15, 9.5 / s.prof));
+        // telefono apaisado: la ficha nunca mas alta que el mapa (si no, el
+        // boton de entrar queda cortado bajo el borde)
+        // y bajo el rotulo del canto del ave, que en apaisado vive arriba
+        const cantoV = apaisado.matches ? el.querySelector('.mapa-canto:not([hidden])') : null;
+        const techoF = cantoV ? Math.max(techoPx, cantoV.offsetTop + cantoV.offsetHeight + 4) : techoPx;
+        if (apaisado.matches) {
+          const hBase = ficha.offsetHeight || 320;
+          const cabe = (el.clientHeight - techoF - 14) / hBase;
+          if (cabe > 0) e2 = Math.min(e2, cabe);
+        }
         const altoPin = ((pins.get(fichaId) || {}).alto || 84) * Math.max(0.62, Math.min(1.15, 9.5 / s.prof));
         let px = s.x + 14, py = s.y - altoPin;
         const wFicha = (ficha.offsetWidth || 300) * e2;
         const hFicha = (ficha.offsetHeight || 320) * e2;
-        const izq = px + wFicha > ancho - 10;          // sin sitio a la derecha
+        // telefono apaisado: la ficha no se mete bajo los mandos + - ⌂ ni bajo
+        // Bibliography (columna derecha) ni bajo el panel abierto (izquierda)
+        let derecha = ancho - 10, izquierda = 8;
+        if (apaisado.matches) {
+          const caja0 = el.getBoundingClientRect();
+          for (const sel of ['.mapa-mandos', '.biblio-boton']) {
+            const n = document.querySelector(sel);
+            if (n && n.offsetParent !== null) derecha = Math.min(derecha, n.getBoundingClientRect().left - caja0.left - 8);
+          }
+          izquierda = izqPx + 8;
+        }
+        const izq = px + wFicha > derecha;             // sin sitio a la derecha
         if (izq) px = s.x - 14;
-        py = Math.max(py, techoPx + hFicha + 8);       // ni por arriba ni bajo la banda
+        if (apaisado.matches) {
+          px = izq ? Math.max(px, izquierda + wFicha) : Math.min(px, derecha - wFicha);
+        }
+        py = Math.max(py, techoF + hFicha + 8);        // ni por arriba ni bajo la banda
+        if (apaisado.matches) py = Math.min(py, el.clientHeight - 6);
         ficha.classList.toggle('ficha3d--izq', izq);
         ficha.style.transform =
           `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(${izq ? '-100%' : '0'}, -100%) scale(${e2.toFixed(3)})`;
@@ -2088,6 +2120,20 @@ export function montarMapa3D(el, nodos, op = {}) {
     // borde de arriba (sin el translate de la animacion de plegado, que puede
     // estar a medias); plegado, casi todo el alto (deja el boton Open panel).
     bajoPx = caja.height || alto;
+    if (apaisado.matches) {
+      // horizontal: el panel es una columna a la izquierda. Plegado no cuenta;
+      // abierto, su borde derecho sin el translate de la animacion (que puede
+      // estar a medias). Abajo solo el margen y, plegado, el boton Open panel.
+      const plegado = document.body.dataset.panel === 'cerrado';
+      izqPx = 0;
+      if (columna && !plegado && columna.offsetParent !== null) {
+        let m41 = 0;
+        try { m41 = new DOMMatrix(getComputedStyle(columna).transform).m41 || 0; } catch { /* sin DOMMatrix */ }
+        izqPx = Math.max(0, columna.getBoundingClientRect().right - m41 - caja.left);
+      }
+      bajoPx -= plegado ? 50 : 6;
+      return;
+    }
     if (columna && document.body.dataset.panel !== 'cerrado' && columna.offsetParent !== null) {
       let m42 = 0;
       try { m42 = new DOMMatrix(getComputedStyle(columna).transform).m42 || 0; } catch { /* sin DOMMatrix */ }
@@ -2117,7 +2163,7 @@ export function montarMapa3D(el, nodos, op = {}) {
       // los soles: sitio arriba y abajo para su rotulo (el encuadre de telefono
       // va justo de ancho, asi que el alto extra sale gratis); de lado, el
       // rotulo se coloca donde quepa (ladosRotulo)
-      for (const s of soles) puntosEncaje.push({ w: anclaDe(s), arriba: 112, abajo: 70, lado: 26 });
+      for (const s of soles) puntosEncaje.push({ w: anclaDe(s), arriba: 112, abajo: 70, lado: 26, sol: true });
       // las chinchetas, con una parte del ancho de su rotulo (con todo, los
       // rotulos fijos en pixeles comerian el mapa; las pilas cambian de lado)
       const anchoDe = (nodo) => {
@@ -2135,7 +2181,11 @@ export function montarMapa3D(el, nodos, op = {}) {
     yaw = BASE.yaw; pitch = BASE.pitch; tx = BASE.tx; tz = BASE.tz;
     lenteX = 0; lenteY = 0;
     const arriba = techoPx + 10, abajo = bajoPx - 10;
-    const W = ancho - 24, H = Math.max(80, abajo - arriba);
+    // de lado: en horizontal, a la derecha del panel abierto y sin pisar la
+    // columna de mandos del borde derecho; en vertical, todo el ancho
+    const izq = apaisado.matches ? izqPx + (izqPx ? 26 : 12) : 12;
+    const der = ancho - (apaisado.matches ? 58 : 12);
+    const W = Math.max(80, der - izq), H = Math.max(80, abajo - arriba);
     const marco = () => {
       camara();
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -2143,7 +2193,9 @@ export function montarMapa3D(el, nodos, op = {}) {
         const p = proyecta(mvp, q.w);
         if (p.w <= 0) continue;
         const x = (p.x * 0.5 + 0.5) * ancho, y = (-p.y * 0.5 + 0.5) * alto;
-        x0 = Math.min(x0, x - (q.izq ?? q.lado)); x1 = Math.max(x1, x + (q.der ?? q.lado));
+        // en horizontal (poco alto) el rotulo del sol suele ir de lado: mas margen
+        const ld = q.sol && apaisado.matches ? 80 : q.lado;
+        x0 = Math.min(x0, x - (q.izq ?? ld)); x1 = Math.max(x1, x + (q.der ?? ld));
         y0 = Math.min(y0, y - q.arriba); y1 = Math.max(y1, y + (q.abajo || 0));
       }
       return { x0, x1, y0, y1 };
@@ -2165,17 +2217,19 @@ export function montarMapa3D(el, nodos, op = {}) {
     // alto) se endereza en diagonal y la camara se ACERCA en vez de solo
     // bajar. Se prefiere el giro de siempre si la ganancia es pequena.
     let mejor = null;
-    for (const gy of GIROS_MOVIL) {
+    const giros = apaisado.matches ? GIROS_APAISADO : GIROS_MOVIL;
+    const giroPref = apaisado.matches ? -0.2 : BASE_MOVIL.yaw;
+    for (const gy of giros) {
       yaw = gy;
       const d = ajusta();
-      const nota = d * (1 + 0.05 * Math.abs(gy - BASE_MOVIL.yaw));
+      const nota = d * (1 + 0.05 * Math.abs(gy - giroPref));
       if (!mejor || nota < mejor.nota) mejor = { yaw: gy, d, nota };
     }
     yaw = mejor.yaw;
     const d = mejor.d;
     dist = d;
     const b = marco();
-    const dx = (ancho / 2) - (b.x0 + b.x1) / 2;
+    const dx = (izq + der) / 2 - (b.x0 + b.x1) / 2;
     const dy = (arriba + abajo) / 2 - (b.y0 + b.y1) / 2;
     const meta = { d, yaw: mejor.yaw, lx: -2 * dx / ancho, ly: 2 * dy / alto };
     // el tope: algo mas lejos que el encuadre mas abierto (panel plegado o no)
@@ -2204,8 +2258,8 @@ export function montarMapa3D(el, nodos, op = {}) {
   function encuadrar(animar = false) {
     ancho = el.clientWidth || ancho; alto = el.clientHeight || alto;
     medirTecho();
-    el.classList.toggle('mapa3d--estrecho', ancho < 760);
-    if (ancho < 760) {
+    el.classList.toggle('mapa3d--estrecho', estrecho());
+    if (estrecho()) {
       if (!tocada) Object.assign(BASE, BASE_MOVIL);
       encuadreMovil(animar); return;
     }
@@ -2262,7 +2316,7 @@ export function montarMapa3D(el, nodos, op = {}) {
   let vistaClave = '';
   // en el telefono cuenta tambien el borde de arriba del panel
   const claveVista = () => [el.clientWidth, el.clientHeight, Math.round(techoPx), Math.round(izqPx)]
-    .concat(el.clientWidth < 760 ? [Math.round(bajoPx)] : []).join('x');
+    .concat(el.clientWidth < 760 || apaisado.matches ? [Math.round(bajoPx)] : []).join('x');
   const ro = new ResizeObserver(() => {
     medirTecho();
     const clave = claveVista();
